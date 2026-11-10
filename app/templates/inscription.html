@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_macros.html" import champ %}
+{% block titre %}Créer un compte{% endblock %}
+{% block contenu %}
+<h1>Créer un compte</h1>
+<form method="post" class="formulaire etroit">
+  <input type="hidden" name="csrf" value="{{ jeton_csrf() }}">
+  {{ champ('nom', 'Nom', saisie.nom, erreurs, requis=true, attrs='maxlength="100" autocomplete="name"') }}
+  {{ champ('email', 'Adresse e-mail', saisie.email, erreurs, type='email', requis=true, attrs='autocomplete="username"') }}
+  {{ champ('mot_de_passe', 'Mot de passe (8 caractères au minimum)', '', erreurs, type='password', requis=true, attrs='minlength="8" autocomplete="new-password"') }}
+  <div class="actions">
+    <button class="bouton">Créer mon compte</button>
+    <a href="{{ url_for('connexion') }}">J'ai déjà un compte</a>
+  </div>
+</form>
+{% endblock %}

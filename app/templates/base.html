@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titre %}Vidéothèque{% endblock %} · Vidéothèque</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="entete">
+    <nav class="conteneur">
+      <a class="marque" href="{{ url_for('accueil') }}">Vidéothèque</a>
+      <a href="{{ url_for('films') }}">Films</a>
+      <a href="{{ url_for('prets') }}">Prêts</a>
+      <a href="{{ url_for('genres') }}">Genres</a>
+      <span class="espace"></span>
+      {% if utilisateur %}
+        <a class="bouton" href="{{ url_for('film_nouveau') }}">Ajouter un film</a>
+        <form method="post" action="{{ url_for('deconnexion') }}">
+          <input type="hidden" name="csrf" value="{{ jeton_csrf() }}">
+          <button class="lien" title="Se déconnecter">{{ utilisateur }} · Déconnexion</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('connexion') }}">Connexion</a>
+        <a class="bouton" href="{{ url_for('inscription') }}">Créer un compte</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main class="conteneur">
+    {% for categorie, message in get_flashed_messages(with_categories=true) %}
+      <p class="message {{ categorie }}" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block contenu %}{% endblock %}
+  </main>
+  <footer class="conteneur">Projet RT0705 — site web → API REST (JSON) → PostgreSQL</footer>
+</body>
+</html>

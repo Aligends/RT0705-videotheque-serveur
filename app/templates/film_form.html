@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import champ %}
+{% block titre %}{{ 'Modifier' if film.id else 'Ajouter' }} un film{% endblock %}
+{% block contenu %}
+<h1>{{ 'Modifier « ' ~ film.titre ~ ' »' if film.id else 'Ajouter un film' }}</h1>
+{% if erreurs %}<p class="message erreur" role="alert">Le formulaire contient des erreurs.</p>{% endif %}
+<form method="post" class="formulaire">
+  <input type="hidden" name="csrf" value="{{ jeton_csrf() }}">
+  {{ champ('titre', 'Titre', film.titre, erreurs, requis=true, attrs='maxlength="255"') }}
+  {{ champ('titre_original', 'Titre original', film.titre_original, erreurs, attrs='maxlength="255"') }}
+  {{ champ('realisateur', 'Réalisateur', film.realisateur, erreurs, attrs='maxlength="255"') }}
+  <div class="ligne">
+    {{ champ('annee', 'Année', film.annee, erreurs, type='number', attrs='min="1888" max="2100"') }}
+    {{ champ('duree_min', 'Durée (minutes)', film.duree_min, erreurs, type='number', attrs='min="1"') }}
+    {{ champ('note', 'Note (0 à 10)', film.note, erreurs, type='number', attrs='min="0" max="10"') }}
+  </div>
+  <div class="ligne">
+    <label class="champ">
+      <span>Support *</span>
+      <select name="support" required>
+        {% for cle, libelle in SUPPORTS.items() %}<option value="{{ cle }}" {% if cle == film.support %}selected{% endif %}>{{ libelle }}</option>{% endfor %}
+      </select>
+      {% if erreurs.get('support') %}<small class="erreur-champ">{{ erreurs.support }}</small>{% endif %}
+    </label>
+    {{ champ('format', 'Format (DVD, Blu-ray, MKV…)', film.format, erreurs, attrs='maxlength="30"') }}
+    {{ champ('emplacement', 'Emplacement (étagère ou chemin)', film.emplacement, erreurs, attrs='maxlength="255"') }}
+  </div>
+  <fieldset>
+    <legend>Genres</legend>
+    <div class="cases">
+      {% for g in genres %}
+        <label><input type="checkbox" name="genres" value="{{ g.nom }}" {% if g.nom in film.genres %}checked{% endif %}> {{ g.nom }}</label>
+      {% endfor %}
+    </div>
+    {% set connus = genres | map(attribute='nom') | list %}
+    {{ champ('nouveaux_genres', 'Autres genres (séparés par des virgules)', film.genres | reject('in', connus) | join(', '), erreurs) }}
+    {% if erreurs.get('genres') %}<small class="erreur-champ">{{ erreurs.genres }}</small>{% endif %}
+  </fieldset>
+  {{ champ('affiche_url', "Adresse de l'affiche (URL)", film.affiche_url, erreurs, type='url') }}
+  <label class="champ">
+    <span>Synopsis</span>
+    <textarea name="synopsis" rows="4">{{ film.synopsis or '' }}</textarea>
+  </label>
+  <label><input type="checkbox" name="vu" {% if film.vu %}checked{% endif %}> J'ai déjà vu ce film</label>
+  <div class="actions">
+    <button class="bouton">Enregistrer</button>
+    <a href="{{ url_for('film', film_id=film.id) if film.id else url_for('films') }}">Annuler</a>
+  </div>
+</form>
+{% endblock %}

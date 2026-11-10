@@ -1,0 +1,27 @@
+{% macro carte(film) %}
+<a class="carte" href="{{ url_for('film', film_id=film.id) }}">
+  {% if film.affiche_url %}
+    <img src="{{ film.affiche_url }}" alt="" loading="lazy">
+  {% else %}
+    <div class="affiche-vide" aria-hidden="true">{{ film.titre[0] }}</div>
+  {% endif %}
+  <div class="carte-texte">
+    <strong>{{ film.titre }}</strong>
+    <span class="discret">{{ film.annee or '—' }}{% if film.realisateur %} · {{ film.realisateur }}{% endif %}</span>
+    <span>
+      <span class="badge {{ film.support }}">{{ SUPPORTS[film.support] }}{% if film.format %} · {{ film.format }}{% endif %}</span>
+      {% if not film.disponible %}<span class="badge prete">Prêté</span>{% endif %}
+      {% if film.vu %}<span class="badge vu">Vu</span>{% endif %}
+    </span>
+  </div>
+</a>
+{% endmacro %}
+
+{% macro champ(nom, libelle, valeur, erreurs, type='text', requis=false, attrs='') %}
+<label class="champ">
+  <span>{{ libelle }}{% if requis %} *{% endif %}</span>
+  <input type="{{ type }}" name="{{ nom }}" value="{{ valeur if valeur is not none else '' }}"
+         {% if requis %}required{% endif %} {{ attrs|safe }}>
+  {% if erreurs.get(nom) %}<small class="erreur-champ">{{ erreurs[nom] }}</small>{% endif %}
+</label>
+{% endmacro %}

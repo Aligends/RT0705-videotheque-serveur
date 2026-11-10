@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_macros.html" import carte with context %}
+{% block titre %}Accueil{% endblock %}
+{% block contenu %}
+<h1>Ma vidéothèque</h1>
+<section class="chiffres">
+  <a href="{{ url_for('films') }}"><b>{{ stats.nb_films }}</b> films</a>
+  <a href="{{ url_for('films', support='physique') }}"><b>{{ stats.nb_physiques }}</b> physiques</a>
+  <a href="{{ url_for('films', support='numerique') }}"><b>{{ stats.nb_numeriques }}</b> numériques</a>
+  <a href="{{ url_for('films', vu='false') }}"><b>{{ stats.nb_a_voir }}</b> à voir</a>
+  <a href="{{ url_for('prets') }}"><b>{{ stats.nb_prets_en_cours }}</b> prêts en cours</a>
+  <span><b>{{ stats.duree_totale_min | duree }}</b> de film</span>
+  <span><b>{{ stats.note_moyenne if stats.note_moyenne is not none else '—' }}</b> note moyenne /10</span>
+</section>
+
+<form class="recherche" action="{{ url_for('films') }}">
+  <input type="search" name="q" placeholder="Rechercher un titre ou un réalisateur…" aria-label="Recherche">
+  <button class="bouton">Rechercher</button>
+</form>
+
+<h2>Derniers ajouts</h2>
+{% if recents %}
+  <div class="grille">{% for film in recents %}{{ carte(film) }}{% endfor %}</div>
+{% else %}
+  <p class="discret">La vidéothèque est vide. <a href="{{ url_for('film_nouveau') }}">Ajoutez un premier film</a>.</p>
+{% endif %}
+
+{% if stats.films_par_genre %}
+<h2>Par genre</h2>
+<p class="etiquettes">
+  {% for ligne in stats.films_par_genre %}
+    <a class="badge" href="{{ url_for('films', genre=ligne.genre) }}">{{ ligne.genre }} · {{ ligne.nb_films }}</a>
+  {% endfor %}
+</p>
+{% endif %}
+{% endblock %}

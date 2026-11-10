@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_macros.html" import champ %}
+{% block titre %}Prêter {{ film.titre }}{% endblock %}
+{% block contenu %}
+<h1>Prêter « {{ film.titre }} »</h1>
+<form method="post" class="formulaire">
+  <input type="hidden" name="csrf" value="{{ jeton_csrf() }}">
+  {{ champ('emprunteur', 'Emprunteur', pret.emprunteur, erreurs, requis=true, attrs='maxlength="100"') }}
+  <div class="ligne">
+    {{ champ('date_pret', "Date du prêt (aujourd'hui par défaut)", pret.date_pret, erreurs, type='date') }}
+    {{ champ('date_retour_prevue', 'Retour prévu le', pret.date_retour_prevue, erreurs, type='date') }}
+  </div>
+  {{ champ('commentaire', 'Commentaire', pret.commentaire, erreurs) }}
+  <div class="actions">
+    <button class="bouton">Enregistrer le prêt</button>
+    <a href="{{ url_for('film', film_id=film.id) }}">Annuler</a>
+  </div>
+</form>
+{% endblock %}

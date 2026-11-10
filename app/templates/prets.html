@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block titre %}Prêts{% endblock %}
+{% block contenu %}
+<h1>{{ 'Prêts en cours' if en_cours else 'Tous les prêts' }}</h1>
+<p>
+  {% if en_cours %}<a href="{{ url_for('prets', tous=1) }}">Voir tout l'historique</a>
+  {% else %}<a href="{{ url_for('prets') }}">Voir seulement les prêts en cours</a>{% endif %}
+</p>
+{% if prets %}
+<div class="defilement">
+<table>
+  <thead><tr><th>Film</th><th>Emprunteur</th><th>Prêté le</th><th>Retour prévu</th><th>Rendu le</th><th></th></tr></thead>
+  <tbody>
+  {% for pret in prets %}
+    <tr>
+      <td><a href="{{ url_for('film', film_id=pret.film_id) }}">{{ pret.film_titre }}</a></td>
+      <td>{{ pret.emprunteur }}</td>
+      <td>{{ pret.date_pret | datefr }}</td>
+      <td>{{ pret.date_retour_prevue | datefr }}{% if pret.en_retard %} <span class="badge prete">En retard</span>{% endif %}</td>
+      <td>{{ pret.date_retour | datefr if pret.date_retour else 'En cours' }}</td>
+      <td>
+        {% if pret.en_cours and utilisateur %}
+        <form method="post" action="{{ url_for('pret_retour', pret_id=pret.id) }}">
+          <input type="hidden" name="csrf" value="{{ jeton_csrf() }}">
+          <button class="bouton secondaire">Enregistrer le retour</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+  <p class="discret">Aucun prêt{{ ' en cours' if en_cours }}.</p>
+{% endif %}
+{% endblock %}

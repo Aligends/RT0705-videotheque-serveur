@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block titre %}Genres{% endblock %}
+{% block contenu %}
+<h1>Genres</h1>
+{% if utilisateur %}
+<form method="post" class="recherche">
+  <input type="hidden" name="csrf" value="{{ jeton_csrf() }}">
+  <input name="nom" placeholder="Nouveau genre" aria-label="Nouveau genre" maxlength="50" required>
+  <button class="bouton">Ajouter</button>
+</form>
+{% endif %}
+{% if genres %}
+<div class="defilement">
+<table>
+  <thead><tr><th>Genre</th><th>Films</th><th></th></tr></thead>
+  <tbody>
+  {% for g in genres %}
+    <tr>
+      <td><a href="{{ url_for('films', genre=g.nom) }}">{{ g.nom }}</a></td>
+      <td>{{ g.nb_films }}</td>
+      <td>
+        {% if utilisateur %}
+        <form method="post" onsubmit="return confirm('Supprimer ce genre ? Les films sont conservés.')">
+          <input type="hidden" name="csrf" value="{{ jeton_csrf() }}">
+          <button class="bouton danger" name="supprimer" value="{{ g.id }}">Supprimer</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+  <p class="discret">Aucun genre pour l'instant.</p>
+{% endif %}
+{% endblock %}
