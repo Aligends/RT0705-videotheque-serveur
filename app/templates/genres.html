@@ -24,7 +24,7 @@
         <form method="post" action="{{ url_for('catalogue.genre_supprimer', genre_id=g.id) }}"
               data-confirmer="Supprimer le genre « {{ g.nom }} » ? Les films sont conservés.">
           {{ csrf() }}
-          <button class="bouton danger">Supprimer</button>
+          <button class="bouton danger petit">Supprimer</button>
         </form>
       </td>
       {% endif %}

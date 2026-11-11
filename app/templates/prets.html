@@ -19,17 +19,17 @@
       <td>{{ pret.date_pret | datefr }}</td>
       <td>{{ pret.date_retour_prevue | datefr }}{% if pret.en_retard %} <span class="badge prete">En retard</span>{% endif %}</td>
       <td>{{ pret.date_retour | datefr if pret.date_retour else 'En cours' }}</td>
-      <td class="groupe">
+      <td>
         {% if pret.en_cours %}
         <form method="post" action="{{ url_for('prets.retour', pret_id=pret.id) }}">
           {{ csrf() }}
-          <button class="bouton secondaire">Enregistrer le retour</button>
+          <button class="bouton secondaire petit">Enregistrer le retour</button>
         </form>
         {% elif est_admin %}
         <form method="post" action="{{ url_for('prets.supprimer', pret_id=pret.id) }}"
               data-confirmer="Retirer ce prêt de l'historique ?">
           {{ csrf() }}
-          <button class="bouton danger">Supprimer</button>
+          <button class="bouton danger petit">Supprimer</button>
         </form>
         {% endif %}
       </td>

@@ -98,7 +98,7 @@
       <form method="post" data-confirmer="Supprimer l'avis de {{ a.auteur }} ?"
             action="{{ url_for('catalogue.avis_moderer', film_id=film.id, utilisateur_id=a.utilisateur_id) }}">
         {{ csrf() }}
-        <button class="bouton danger">Supprimer cet avis</button>
+        <button class="bouton danger petit">Supprimer cet avis</button>
       </form>
       {% endif %}
     </li>
@@ -127,7 +127,7 @@
           <form method="post" action="{{ url_for('prets.retour', pret_id=pret.id) }}">
             {{ csrf() }}
             <input type="hidden" name="suite" value="{{ url_for('catalogue.film', film_id=film.id) }}">
-            <button class="bouton secondaire">Enregistrer le retour</button>
+            <button class="bouton secondaire petit">Enregistrer le retour</button>
           </form>
           {% endif %}
         </td>
