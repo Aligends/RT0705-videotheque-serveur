@@ -1,18 +1,17 @@
 {% extends "base.html" %}
-{% from "_macros.html" import champ %}
+{% from "_macros.html" import champ, csrf with context %}
 {% block titre %}{{ 'Modifier' if film.id else 'Ajouter' }} un film{% endblock %}
 {% block contenu %}
 <h1>{{ 'Modifier « ' ~ film.titre ~ ' »' if film.id else 'Ajouter un film' }}</h1>
 {% if erreurs %}<p class="message erreur" role="alert">Le formulaire contient des erreurs.</p>{% endif %}
 <form method="post" class="formulaire">
-  <input type="hidden" name="csrf" value="{{ jeton_csrf() }}">
+  {{ csrf() }}
   {{ champ('titre', 'Titre', film.titre, erreurs, requis=true, attrs='maxlength="255"') }}
   {{ champ('titre_original', 'Titre original', film.titre_original, erreurs, attrs='maxlength="255"') }}
   {{ champ('realisateur', 'Réalisateur', film.realisateur, erreurs, attrs='maxlength="255"') }}
   <div class="ligne">
     {{ champ('annee', 'Année', film.annee, erreurs, type='number', attrs='min="1888" max="2100"') }}
     {{ champ('duree_min', 'Durée (minutes)', film.duree_min, erreurs, type='number', attrs='min="1"') }}
-    {{ champ('note', 'Note (0 à 10)', film.note, erreurs, type='number', attrs='min="0" max="10"') }}
   </div>
   <div class="ligne">
     <label class="champ">
@@ -26,7 +25,7 @@
     {{ champ('emplacement', 'Emplacement (étagère ou chemin)', film.emplacement, erreurs, attrs='maxlength="255"') }}
   </div>
   <fieldset>
-    <legend>Genres</legend>
+    <legend>Genres (10 au plus)</legend>
     <div class="cases">
       {% for g in genres %}
         <label><input type="checkbox" name="genres" value="{{ g.nom }}" {% if g.nom in film.genres %}checked{% endif %}> {{ g.nom }}</label>
@@ -36,15 +35,15 @@
     {{ champ('nouveaux_genres', 'Autres genres (séparés par des virgules)', film.genres | reject('in', connus) | join(', '), erreurs) }}
     {% if erreurs.get('genres') %}<small class="erreur-champ">{{ erreurs.genres }}</small>{% endif %}
   </fieldset>
-  {{ champ('affiche_url', "Adresse de l'affiche (URL)", film.affiche_url, erreurs, type='url') }}
+  {{ champ('affiche_url', "Adresse de l'affiche (https://…)", film.affiche_url, erreurs, type='url', attrs='maxlength="500" pattern="https://.+"') }}
   <label class="champ">
     <span>Synopsis</span>
-    <textarea name="synopsis" rows="4">{{ film.synopsis or '' }}</textarea>
+    <textarea name="synopsis" rows="4" maxlength="5000">{{ film.synopsis or '' }}</textarea>
+    {% if erreurs.get('synopsis') %}<small class="erreur-champ">{{ erreurs.synopsis }}</small>{% endif %}
   </label>
-  <label><input type="checkbox" name="vu" {% if film.vu %}checked{% endif %}> J'ai déjà vu ce film</label>
   <div class="actions">
     <button class="bouton">Enregistrer</button>
-    <a href="{{ url_for('film', film_id=film.id) if film.id else url_for('films') }}">Annuler</a>
+    <a href="{{ url_for('catalogue.film', film_id=film.id) if film.id else url_for('catalogue.films') }}">Annuler</a>
   </div>
 </form>
 {% endblock %}

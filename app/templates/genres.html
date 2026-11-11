@@ -1,10 +1,11 @@
 {% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
 {% block titre %}Genres{% endblock %}
 {% block contenu %}
 <h1>Genres</h1>
 {% if utilisateur %}
 <form method="post" class="recherche">
-  <input type="hidden" name="csrf" value="{{ jeton_csrf() }}">
+  {{ csrf() }}
   <input name="nom" placeholder="Nouveau genre" aria-label="Nouveau genre" maxlength="50" required>
   <button class="bouton">Ajouter</button>
 </form>
@@ -12,20 +13,21 @@
 {% if genres %}
 <div class="defilement">
 <table>
-  <thead><tr><th>Genre</th><th>Films</th><th></th></tr></thead>
+  <thead><tr><th>Genre</th><th>Films</th>{% if est_admin %}<th></th>{% endif %}</tr></thead>
   <tbody>
   {% for g in genres %}
     <tr>
-      <td><a href="{{ url_for('films', genre=g.nom) }}">{{ g.nom }}</a></td>
+      <td><a href="{{ url_for('catalogue.films', genre=g.nom) }}">{{ g.nom }}</a></td>
       <td>{{ g.nb_films }}</td>
+      {% if est_admin %}
       <td>
-        {% if utilisateur %}
-        <form method="post" onsubmit="return confirm('Supprimer ce genre ? Les films sont conservés.')">
-          <input type="hidden" name="csrf" value="{{ jeton_csrf() }}">
-          <button class="bouton danger" name="supprimer" value="{{ g.id }}">Supprimer</button>
+        <form method="post" action="{{ url_for('catalogue.genre_supprimer', genre_id=g.id) }}"
+              data-confirmer="Supprimer le genre « {{ g.nom }} » ? Les films sont conservés.">
+          {{ csrf() }}
+          <button class="bouton danger">Supprimer</button>
         </form>
-        {% endif %}
       </td>
+      {% endif %}
     </tr>
   {% endfor %}
   </tbody>

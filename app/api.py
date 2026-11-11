@@ -10,20 +10,27 @@ class ErreurApi(Exception):
         self.message = message
         self.details = details or {}
 
+    def premier_detail(self):
+        """Message du premier champ en erreur, ou le message général."""
+        return next(iter(self.details.values()), self.message)
 
-def appeler_api(methode, chemin, params=None, json=None):
+
+def appeler_api(methode, chemin, params=None, json=None, anonyme=False):
     """Appelle l'API et renvoie le JSON décodé (None pour une réponse 204).
 
     Le jeton de l'utilisateur connecté, conservé dans la session du site,
-    est transmis dans l'en-tête Authorization.
+    est transmis dans l'en-tête Authorization, sauf si ``anonyme`` est vrai.
+    L'adresse de l'API vient de la configuration, jamais de la requête du
+    navigateur : le site ne peut pas être détourné pour appeler un autre hôte.
     """
     entetes = {"Accept": "application/json"}
-    if "jeton" in session:
+    if not anonyme and "jeton" in session:
         entetes["Authorization"] = "Bearer " + session["jeton"]
     try:
         reponse = requests.request(
             methode, current_app.config["API_URL"] + chemin,
-            params=params, json=json, headers=entetes, timeout=5,
+            params=params, json=json, headers=entetes,
+            timeout=(3, 10), allow_redirects=False,
         )
     except requests.RequestException as e:
         current_app.logger.error("API injoignable : %s", e)
@@ -37,6 +44,7 @@ def appeler_api(methode, chemin, params=None, json=None):
         raise ErreurApi(502, "Réponse inattendue du service de données.")
     if not reponse.ok:
         erreur = donnees.get("erreur", {}) if isinstance(donnees, dict) else {}
-        raise ErreurApi(reponse.status_code, erreur.get("message", "Erreur du service de données."),
+        raise ErreurApi(reponse.status_code,
+                        erreur.get("message", "Erreur du service de données."),
                         erreur.get("details"))
     return donnees

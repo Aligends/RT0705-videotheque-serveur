@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pages with context %}
+{% block titre %}Journal d'audit{% endblock %}
+{% block contenu %}
+<h1>Journal d'audit <span class="discret">({{ pagination.total }})</span></h1>
+<p class="discret">Chaque opération sensible est enregistrée. Le journal ne peut être ni modifié ni effacé depuis l'application.</p>
+<form class="filtres">
+  <select name="action" aria-label="Type d'action">
+    <option value="">Toutes les actions</option>
+    {% for code in actions %}<option value="{{ code }}" {% if code == action %}selected{% endif %}>{{ ACTIONS_JOURNAL.get(code, code) }}</option>{% endfor %}
+  </select>
+  <button class="bouton">Filtrer</button>
+</form>
+{% if entrees %}
+<div class="defilement">
+<table>
+  <thead><tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Objet</th><th>Détails</th></tr></thead>
+  <tbody>
+  {% for e in entrees %}
+    <tr>
+      <td class="fixe">{{ e.date_action | dateheure }}</td>
+      <td>{{ e.utilisateur_nom or '—' }}</td>
+      <td>{% if e.action == 'connexion_echec' %}<span class="badge prete">{{ ACTIONS_JOURNAL[e.action] }}</span>
+          {% else %}{{ ACTIONS_JOURNAL.get(e.action, e.action) }}{% endif %}</td>
+      <td>{{ e.cible or '' }}</td>
+      <td>{{ e.details or '' }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{{ pages(pagination, 'admin.journal', {'action': action} if action else {}) }}
+{% else %}
+  <p class="discret">Aucune entrée.</p>
+{% endif %}
+{% endblock %}

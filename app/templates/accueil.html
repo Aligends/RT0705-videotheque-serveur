@@ -1,19 +1,23 @@
 {% extends "base.html" %}
 {% from "_macros.html" import carte with context %}
-{% block titre %}Accueil{% endblock %}
 {% block contenu %}
 <h1>Ma vidéothèque</h1>
-<section class="chiffres">
-  <a href="{{ url_for('films') }}"><b>{{ stats.nb_films }}</b> films</a>
-  <a href="{{ url_for('films', support='physique') }}"><b>{{ stats.nb_physiques }}</b> physiques</a>
-  <a href="{{ url_for('films', support='numerique') }}"><b>{{ stats.nb_numeriques }}</b> numériques</a>
-  <a href="{{ url_for('films', vu='false') }}"><b>{{ stats.nb_a_voir }}</b> à voir</a>
-  <a href="{{ url_for('prets') }}"><b>{{ stats.nb_prets_en_cours }}</b> prêts en cours</a>
+<section class="chiffres" aria-label="Chiffres clés">
+  <a href="{{ url_for('catalogue.films') }}"><b>{{ stats.nb_films }}</b> films</a>
+  <a href="{{ url_for('catalogue.films', support='physique') }}"><b>{{ stats.nb_physiques }}</b> physiques</a>
+  <a href="{{ url_for('catalogue.films', support='numerique') }}"><b>{{ stats.nb_numeriques }}</b> numériques</a>
   <span><b>{{ stats.duree_totale_min | duree }}</b> de film</span>
-  <span><b>{{ stats.note_moyenne if stats.note_moyenne is not none else '—' }}</b> note moyenne /10</span>
+  <span><b>{{ stats.note_moyenne | note }}</b> note moyenne / 10</span>
+  {% if stats.mes_statistiques %}
+    <a href="{{ url_for('catalogue.films', vu='true') }}"><b>{{ stats.mes_statistiques.nb_vus }}</b> vus par moi</a>
+    <a href="{{ url_for('catalogue.films', vu='false') }}"><b>{{ stats.mes_statistiques.nb_a_voir }}</b> à voir</a>
+    <a href="{{ url_for('prets.liste') }}"><b>{{ stats.nb_prets_en_cours }}</b> prêts en cours</a>
+  {% else %}
+    <span><b>{{ stats.nb_prets_en_cours }}</b> films prêtés</span>
+  {% endif %}
 </section>
 
-<form class="recherche" action="{{ url_for('films') }}">
+<form class="recherche" action="{{ url_for('catalogue.films') }}" role="search">
   <input type="search" name="q" placeholder="Rechercher un titre ou un réalisateur…" aria-label="Recherche">
   <button class="bouton">Rechercher</button>
 </form>
@@ -22,14 +26,41 @@
 {% if recents %}
   <div class="grille">{% for film in recents %}{{ carte(film) }}{% endfor %}</div>
 {% else %}
-  <p class="discret">La vidéothèque est vide. <a href="{{ url_for('film_nouveau') }}">Ajoutez un premier film</a>.</p>
+  <p class="discret">La vidéothèque est vide. <a href="{{ url_for('catalogue.film_nouveau') }}">Ajoutez un premier film</a>.</p>
 {% endif %}
+
+<div class="colonnes">
+  {% if stats.mieux_notes %}
+  <section>
+    <h2>Les mieux notés</h2>
+    <ol class="classement">
+      {% for film in stats.mieux_notes %}
+        <li><a href="{{ url_for('catalogue.film', film_id=film.id) }}">{{ film.titre }}</a>
+            <span class="badge note">★ {{ film.note_moyenne | note }}</span>
+            <span class="discret">{{ film.nb_notes }} note{{ 's' if film.nb_notes > 1 }}</span></li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+  {% if stats.films_par_decennie %}
+  <section>
+    <h2>Par décennie</h2>
+    <table class="barres">
+      {% for ligne in stats.films_par_decennie %}
+        <tr><th scope="row">{{ ligne.decennie }}</th>
+            <td><meter min="0" max="{{ stats.nb_films }}" value="{{ ligne.nb_films }}">{{ ligne.nb_films }}</meter></td>
+            <td>{{ ligne.nb_films }}</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+  {% endif %}
+</div>
 
 {% if stats.films_par_genre %}
 <h2>Par genre</h2>
 <p class="etiquettes">
   {% for ligne in stats.films_par_genre %}
-    <a class="badge" href="{{ url_for('films', genre=ligne.genre) }}">{{ ligne.genre }} · {{ ligne.nb_films }}</a>
+    <a class="badge" href="{{ url_for('catalogue.films', genre=ligne.genre) }}">{{ ligne.genre }} · {{ ligne.nb_films }}</a>
   {% endfor %}
 </p>
 {% endif %}

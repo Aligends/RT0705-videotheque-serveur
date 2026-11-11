@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block titre %}TP – formulaire{% endblock %}
+{% block contenu %}
+<h1>Formulaire de test</h1>
+<p class="discret">Les données sont envoyées en POST à <code>/tp/traitement</code>, contrôlées en Python,
+   puis affichées par un gabarit Jinja. Rien n'est enregistré.</p>
+<form method="post" action="{{ url_for('tp.traitement') }}" class="formulaire etroit">
+  {{ csrf() }}
+  <label class="champ"><span>Titre du film</span><input name="titre" maxlength="255"></label>
+  <label class="champ"><span>Année</span><input name="annee" inputmode="numeric"></label>
+  <label class="champ"><span>Support</span>
+    <select name="support">{% for s in supports %}<option>{{ s }}</option>{% endfor %}</select></label>
+  <div class="actions"><button class="bouton">Envoyer</button></div>
+</form>
+{% endblock %}

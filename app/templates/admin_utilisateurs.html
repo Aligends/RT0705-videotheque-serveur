@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, pages with context %}
+{% block titre %}Comptes{% endblock %}
+{% block contenu %}
+<h1>Comptes <span class="discret">({{ pagination.total }})</span></h1>
+<p class="discret">Un nouveau compte reste « en attente » tant qu'un administrateur ne l'a pas activé.
+   Modifier un compte ferme ses sessions en cours.</p>
+<div class="defilement">
+<table>
+  <thead><tr><th>Nom</th><th>Adresse e-mail</th><th>Rôle</th><th>État</th><th>Créé le</th><th>Dernière connexion</th><th></th></tr></thead>
+  <tbody>
+  {% for c in comptes %}
+    <tr>
+      <td>{{ c.nom }}</td>
+      <td>{{ c.email }}</td>
+      <td>{{ 'Administrateur' if c.role == 'admin' else 'Membre' }}</td>
+      <td>{% if c.actif %}<span class="badge vu">Actif</span>
+          {% elif c.derniere_connexion %}<span class="badge prete">Désactivé</span>
+          {% else %}<span class="badge numerique">En attente</span>{% endif %}</td>
+      <td>{{ c.date_creation | datefr }}</td>
+      <td>{{ c.derniere_connexion | dateheure }}</td>
+      <td>
+        {% if c.id == utilisateur.id %}
+          <span class="discret">Votre compte</span>
+        {% else %}
+        <div class="groupe">
+          <form method="post" action="{{ url_for('admin.utilisateur_modifier', utilisateur_id=c.id) }}" class="groupe">
+            {{ csrf() }}
+            {% if c.actif %}<button class="bouton secondaire" name="action" value="desactiver">Désactiver</button>
+            {% else %}<button class="bouton" name="action" value="activer">Activer</button>{% endif %}
+            {% if c.role == 'membre' %}<button class="bouton secondaire" name="action" value="promouvoir">Nommer administrateur</button>
+            {% else %}<button class="bouton secondaire" name="action" value="retrograder">Retirer les droits</button>{% endif %}
+          </form>
+          <form method="post" action="{{ url_for('admin.utilisateur_supprimer', utilisateur_id=c.id) }}"
+                data-confirmer="Supprimer définitivement le compte de {{ c.nom }} ? Ses avis seront effacés.">
+            {{ csrf() }}
+            <button class="bouton danger">Supprimer</button>
+          </form>
+        </div>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{{ pages(pagination, 'admin.utilisateurs') }}
+{% endblock %}

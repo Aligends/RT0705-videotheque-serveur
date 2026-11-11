@@ -1,9 +1,15 @@
 {% extends "base.html" %}
-{% from "_macros.html" import carte with context %}
+{% from "_macros.html" import carte, pages with context %}
 {% block titre %}Films{% endblock %}
 {% block contenu %}
-<h1>Films <span class="discret">({{ pagination.total }})</span></h1>
-<form class="filtres">
+<div class="titre-page">
+  <h1>Films <span class="discret">({{ pagination.total }})</span></h1>
+  {% if utilisateur %}
+    <a class="bouton secondaire" href="{{ url_for('catalogue.export') }}">Exporter (JSON)</a>
+    {% if est_admin %}<a class="bouton secondaire" href="{{ url_for('admin.importer') }}">Importer</a>{% endif %}
+  {% endif %}
+</div>
+<form class="filtres" role="search">
   <input type="search" name="q" value="{{ filtres.q }}" placeholder="Titre, réalisateur…" aria-label="Recherche">
   <select name="genre" aria-label="Genre">
     <option value="">Tous les genres</option>
@@ -13,11 +19,14 @@
     <option value="">Tous les supports</option>
     {% for cle, libelle in SUPPORTS.items() %}<option value="{{ cle }}" {% if cle == filtres.support %}selected{% endif %}>{{ libelle }}</option>{% endfor %}
   </select>
-  <select name="vu" aria-label="Vu">
+  {% if utilisateur %}
+  <select name="vu" aria-label="Vu ou à voir">
     <option value="">Vus et à voir</option>
-    <option value="true" {% if filtres.vu == 'true' %}selected{% endif %}>Vus</option>
+    <option value="true" {% if filtres.vu == 'true' %}selected{% endif %}>Vus par moi</option>
     <option value="false" {% if filtres.vu == 'false' %}selected{% endif %}>À voir</option>
   </select>
+  <label class="case"><input type="checkbox" name="mes_ajouts" value="true" {% if filtres.mes_ajouts %}checked{% endif %}> Mes ajouts</label>
+  {% endif %}
   <select name="tri" aria-label="Tri">
     {% for cle, libelle in TRIS.items() %}<option value="{{ cle }}" {% if cle == filtres.tri %}selected{% endif %}>Tri : {{ libelle }}</option>{% endfor %}
   </select>
@@ -26,18 +35,12 @@
     <option value="desc" {% if filtres.ordre == 'desc' %}selected{% endif %}>Décroissant</option>
   </select>
   <button class="bouton">Filtrer</button>
-  <a href="{{ url_for('films') }}">Réinitialiser</a>
+  <a href="{{ url_for('catalogue.films') }}">Réinitialiser</a>
 </form>
 
 {% if films %}
   <div class="grille">{% for film in films %}{{ carte(film) }}{% endfor %}</div>
-  {% if pagination.pages > 1 %}
-  <nav class="pagination" aria-label="Pagination">
-    {% if pagination.page > 1 %}<a href="{{ url_for('films', page=pagination.page - 1, **args) }}">← Précédente</a>{% endif %}
-    <span>Page {{ pagination.page }} / {{ pagination.pages }}</span>
-    {% if pagination.page < pagination.pages %}<a href="{{ url_for('films', page=pagination.page + 1, **args) }}">Suivante →</a>{% endif %}
-  </nav>
-  {% endif %}
+  {{ pages(pagination, 'catalogue.films', args) }}
 {% else %}
   <p class="discret">Aucun film ne correspond à cette recherche.</p>
 {% endif %}

@@ -1,0 +1,59 @@
+{
+  "format": "videotheque-rt0705",
+  "version": 1,
+  "exporte_le": "2026-11-10T18:00:00+00:00",
+  "films": [
+    {
+      "titre": "Le Voyage de Chihiro",
+      "titre_original": "Sen to Chihiro no kamikakushi",
+      "annee": 2001,
+      "realisateur": "Hayao Miyazaki",
+      "duree_min": 125,
+      "synopsis": "Chihiro, dix ans, se retrouve prisonnière d'un monde peuplé d'esprits.",
+      "support": "physique",
+      "format": "Blu-ray",
+      "emplacement": "Étagère A1",
+      "affiche_url": null,
+      "genres": ["Animation", "Fantastique"]
+    },
+    {
+      "titre": "Blade Runner",
+      "titre_original": null,
+      "annee": 1982,
+      "realisateur": "Ridley Scott",
+      "duree_min": 117,
+      "synopsis": "Los Angeles, 2019 : un ancien policier traque des réplicants en fuite.",
+      "support": "physique",
+      "format": "DVD",
+      "emplacement": "Étagère A2",
+      "affiche_url": null,
+      "genres": ["Science-fiction", "Thriller"]
+    },
+    {
+      "titre": "Inception",
+      "titre_original": null,
+      "annee": 2010,
+      "realisateur": "Christopher Nolan",
+      "duree_min": 148,
+      "synopsis": "Un voleur s'infiltre dans les rêves pour y dérober des secrets.",
+      "support": "numerique",
+      "format": "MKV",
+      "emplacement": "/media/films/inception.mkv",
+      "affiche_url": null,
+      "genres": ["Action", "Science-fiction"]
+    },
+    {
+      "titre": "Les Tontons flingueurs",
+      "titre_original": null,
+      "annee": 1963,
+      "realisateur": "Georges Lautner",
+      "duree_min": 105,
+      "synopsis": "Un ancien truand hérite des affaires louches d'un ami d'enfance.",
+      "support": "physique",
+      "format": "DVD",
+      "emplacement": "Étagère B2",
+      "affiche_url": null,
+      "genres": ["Comédie", "Policier"]
+    }
+  ]
+}

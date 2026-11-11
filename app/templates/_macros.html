@@ -1,17 +1,20 @@
+{% macro csrf() %}<input type="hidden" name="csrf" value="{{ jeton_csrf() }}">{% endmacro %}
+
 {% macro carte(film) %}
-<a class="carte" href="{{ url_for('film', film_id=film.id) }}">
+<a class="carte" href="{{ url_for('catalogue.film', film_id=film.id) }}">
   {% if film.affiche_url %}
-    <img src="{{ film.affiche_url }}" alt="" loading="lazy">
+    <img src="{{ film.affiche_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
   {% else %}
     <div class="affiche-vide" aria-hidden="true">{{ film.titre[0] }}</div>
   {% endif %}
   <div class="carte-texte">
     <strong>{{ film.titre }}</strong>
     <span class="discret">{{ film.annee or '—' }}{% if film.realisateur %} · {{ film.realisateur }}{% endif %}</span>
-    <span>
+    <span class="etiquettes">
       <span class="badge {{ film.support }}">{{ SUPPORTS[film.support] }}{% if film.format %} · {{ film.format }}{% endif %}</span>
+      {% if film.note_moyenne is not none %}<span class="badge note" title="Note moyenne sur 10">★ {{ film.note_moyenne | note }}</span>{% endif %}
       {% if not film.disponible %}<span class="badge prete">Prêté</span>{% endif %}
-      {% if film.vu %}<span class="badge vu">Vu</span>{% endif %}
+      {% if film.mon_avis %}<span class="badge vu">Vu</span>{% endif %}
     </span>
   </div>
 </a>
@@ -24,4 +27,14 @@
          {% if requis %}required{% endif %} {{ attrs|safe }}>
   {% if erreurs.get(nom) %}<small class="erreur-champ">{{ erreurs[nom] }}</small>{% endif %}
 </label>
+{% endmacro %}
+
+{% macro pages(pagination, endpoint, args={}) %}
+{% if pagination.pages > 1 %}
+<nav class="pagination" aria-label="Pagination">
+  {% if pagination.page > 1 %}<a href="{{ url_for(endpoint, page=pagination.page - 1, **args) }}">← Précédente</a>{% endif %}
+  <span>Page {{ pagination.page }} / {{ pagination.pages }}</span>
+  {% if pagination.page < pagination.pages %}<a href="{{ url_for(endpoint, page=pagination.page + 1, **args) }}">Suivante →</a>{% endif %}
+</nav>
+{% endif %}
 {% endmacro %}

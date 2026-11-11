@@ -1,17 +1,18 @@
 {% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
 {% block titre %}Connexion{% endblock %}
 {% block contenu %}
 <h1>Connexion</h1>
 <form method="post" class="formulaire etroit">
-  <input type="hidden" name="csrf" value="{{ jeton_csrf() }}">
+  {{ csrf() }}
   {% if suite %}<input type="hidden" name="suite" value="{{ suite }}">{% endif %}
   <label class="champ"><span>Adresse e-mail</span>
-    <input type="email" name="email" value="{{ email }}" autocomplete="username" required autofocus></label>
+    <input type="email" name="email" value="{{ email }}" autocomplete="username" maxlength="255" required autofocus></label>
   <label class="champ"><span>Mot de passe</span>
-    <input type="password" name="mot_de_passe" autocomplete="current-password" required></label>
+    <input type="password" name="mot_de_passe" autocomplete="current-password" maxlength="128" required></label>
   <div class="actions">
     <button class="bouton">Se connecter</button>
-    <a href="{{ url_for('inscription') }}">Créer un compte</a>
+    <a href="{{ url_for('compte.inscription') }}">Créer un compte</a>
   </div>
 </form>
 {% endblock %}

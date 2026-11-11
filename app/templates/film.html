@@ -1,9 +1,10 @@
 {% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
 {% block titre %}{{ film.titre }}{% endblock %}
 {% block contenu %}
 <article class="fiche">
   {% if film.affiche_url %}
-    <img class="affiche" src="{{ film.affiche_url }}" alt="Affiche de {{ film.titre }}">
+    <img class="affiche" src="{{ film.affiche_url }}" alt="Affiche de {{ film.titre }}" referrerpolicy="no-referrer">
   {% else %}
     <div class="affiche affiche-vide" aria-hidden="true">{{ film.titre[0] }}</div>
   {% endif %}
@@ -15,64 +16,126 @@
       {% if film.support == 'physique' %}
         <span class="badge {{ 'vu' if film.disponible else 'prete' }}">{{ 'Disponible' if film.disponible else 'Prêté' }}</span>
       {% endif %}
-      <span class="badge {{ 'vu' if film.vu }}">{{ 'Vu' if film.vu else 'À voir' }}</span>
-      {% for genre in film.genres %}<a class="badge" href="{{ url_for('films', genre=genre) }}">{{ genre }}</a>{% endfor %}
+      {% if utilisateur %}<span class="badge {{ 'vu' if film.mon_avis }}">{{ 'Vu' if film.mon_avis else 'À voir' }}</span>{% endif %}
+      {% for genre in film.genres %}<a class="badge" href="{{ url_for('catalogue.films', genre=genre) }}">{{ genre }}</a>{% endfor %}
     </p>
     <dl>
       <dt>Réalisateur</dt><dd>{{ film.realisateur or '—' }}</dd>
       <dt>Durée</dt><dd>{{ film.duree_min | duree }}</dd>
-      <dt>Note</dt><dd>{{ film.note ~ ' / 10' if film.note is not none else '—' }}</dd>
-      <dt>Emplacement</dt><dd>{{ film.emplacement or '—' }}</dd>
-      <dt>Ajouté le</dt><dd>{{ film.date_ajout | datefr }}</dd>
+      <dt>Note moyenne</dt>
+      <dd>{% if film.note_moyenne is not none %}{{ film.note_moyenne | note }} / 10
+          <span class="discret">({{ film.nb_notes }} note{{ 's' if film.nb_notes > 1 }})</span>{% else %}—{% endif %}</dd>
+      {% if utilisateur %}<dt>Emplacement</dt><dd>{{ film.emplacement or '—' }}</dd>{% endif %}
+      <dt>Ajouté le</dt><dd>{{ film.date_ajout | datefr }}{% if film.ajoute_par_nom %} par {{ film.ajoute_par_nom }}{% endif %}</dd>
     </dl>
-    {% if film.synopsis %}<p>{{ film.synopsis }}</p>{% endif %}
+    {% if film.synopsis %}<p class="texte-libre">{{ film.synopsis }}</p>{% endif %}
 
     {% if utilisateur %}
     <div class="actions">
-      <a class="bouton" href="{{ url_for('film_modifier', film_id=film.id) }}">Modifier</a>
-      <form method="post" action="{{ url_for('film_vu', film_id=film.id) }}">
-        <input type="hidden" name="csrf" value="{{ jeton_csrf() }}">
-        <input type="hidden" name="vu" value="{{ '0' if film.vu else '1' }}">
-        <button class="bouton secondaire">Marquer comme {{ 'à voir' if film.vu else 'vu' }}</button>
-      </form>
-      {% if film.support == 'physique' and film.disponible %}
-        <a class="bouton secondaire" href="{{ url_for('film_preter', film_id=film.id) }}">Prêter</a>
+      {% if film.modifiable %}
+        <a class="bouton" href="{{ url_for('catalogue.film_modifier', film_id=film.id) }}">Modifier</a>
       {% endif %}
-      <form method="post" action="{{ url_for('film_supprimer', film_id=film.id) }}"
-            onsubmit="return confirm('Supprimer définitivement ce film ?')">
-        <input type="hidden" name="csrf" value="{{ jeton_csrf() }}">
+      {% if film.support == 'physique' and film.disponible %}
+        <a class="bouton secondaire" href="{{ url_for('prets.preter', film_id=film.id) }}">Prêter</a>
+      {% endif %}
+      {% if film.modifiable %}
+      <form method="post" action="{{ url_for('catalogue.film_supprimer', film_id=film.id) }}"
+            data-confirmer="Supprimer définitivement ce film, ses avis et ses prêts ?">
+        {{ csrf() }}
         <button class="bouton danger">Supprimer</button>
       </form>
+      {% endif %}
     </div>
     {% endif %}
   </div>
 </article>
 
+<section id="avis">
+  <h2>Avis <span class="discret">({{ avis | length }})</span></h2>
+  {% if utilisateur %}
+  <form method="post" action="{{ url_for('catalogue.avis_enregistrer', film_id=film.id) }}" class="formulaire encadre">
+    {{ csrf() }}
+    <div>
+      <label class="champ court">
+        <span>Ma note</span>
+        <select name="note">
+          <option value="">Sans note</option>
+          {% for n in range(10, -1, -1) %}
+            <option value="{{ n }}" {% if film.mon_avis and film.mon_avis.note == n %}selected{% endif %}>{{ n }} / 10</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+    <label class="champ">
+      <span>Mon commentaire (facultatif)</span>
+      <textarea name="commentaire" rows="3" maxlength="2000">{% if film.mon_avis %}{{ film.mon_avis.commentaire or '' }}{% endif %}</textarea>
+    </label>
+    <div class="actions">
+      <button class="bouton">{{ 'Mettre à jour mon avis' if film.mon_avis else "J'ai vu ce film" }}</button>
+    </div>
+  </form>
+  {% if film.mon_avis %}
+  <form method="post" action="{{ url_for('catalogue.avis_supprimer', film_id=film.id) }}">
+    {{ csrf() }}
+    <button class="bouton secondaire">Retirer mon avis (je ne l'ai pas vu)</button>
+  </form>
+  {% endif %}
+  {% else %}
+  <p class="discret"><a href="{{ url_for('compte.connexion', suite=url_for('catalogue.film', film_id=film.id)) }}">Connectez-vous</a> pour donner votre avis.</p>
+  {% endif %}
+
+  {% if avis %}
+  <ul class="avis">
+    {% for a in avis %}
+    <li>
+      <p>
+        <strong>{{ a.auteur }}</strong>
+        {% if a.note is not none %}<span class="badge note">★ {{ a.note }} / 10</span>{% else %}<span class="badge">Vu, sans note</span>{% endif %}
+        <span class="discret">{{ a.date_avis | datefr }}</span>
+      </p>
+      {% if a.commentaire %}<p class="texte-libre">{{ a.commentaire }}</p>{% endif %}
+      {% if est_admin and a.utilisateur_id != utilisateur.id %}
+      <form method="post" data-confirmer="Supprimer l'avis de {{ a.auteur }} ?"
+            action="{{ url_for('catalogue.avis_moderer', film_id=film.id, utilisateur_id=a.utilisateur_id) }}">
+        {{ csrf() }}
+        <button class="bouton danger">Supprimer cet avis</button>
+      </form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="discret">Personne n'a encore donné son avis sur ce film.</p>
+  {% endif %}
+</section>
+
 {% if prets %}
-<h2>Historique des prêts</h2>
-<div class="defilement">
-<table>
-  <thead><tr><th>Emprunteur</th><th>Prêté le</th><th>Retour prévu</th><th>Rendu le</th><th></th></tr></thead>
-  <tbody>
-  {% for pret in prets %}
-    <tr>
-      <td>{{ pret.emprunteur }}{% if pret.commentaire %}<br><small class="discret">{{ pret.commentaire }}</small>{% endif %}</td>
-      <td>{{ pret.date_pret | datefr }}</td>
-      <td>{{ pret.date_retour_prevue | datefr }}{% if pret.en_retard %} <span class="badge prete">En retard</span>{% endif %}</td>
-      <td>{{ pret.date_retour | datefr if pret.date_retour else 'En cours' }}</td>
-      <td>
-        {% if pret.en_cours and utilisateur %}
-        <form method="post" action="{{ url_for('pret_retour', pret_id=pret.id) }}">
-          <input type="hidden" name="csrf" value="{{ jeton_csrf() }}">
-          <input type="hidden" name="suite" value="{{ url_for('film', film_id=film.id) }}">
-          <button class="bouton secondaire">Enregistrer le retour</button>
-        </form>
-        {% endif %}
-      </td>
-    </tr>
-  {% endfor %}
-  </tbody>
-</table>
-</div>
+<section>
+  <h2>Historique des prêts</h2>
+  <div class="defilement">
+  <table>
+    <thead><tr><th>Emprunteur</th><th>Prêté le</th><th>Retour prévu</th><th>Rendu le</th><th></th></tr></thead>
+    <tbody>
+    {% for pret in prets %}
+      <tr>
+        <td>{{ pret.emprunteur }}{% if pret.commentaire %}<br><small class="discret">{{ pret.commentaire }}</small>{% endif %}</td>
+        <td>{{ pret.date_pret | datefr }}</td>
+        <td>{{ pret.date_retour_prevue | datefr }}{% if pret.en_retard %} <span class="badge prete">En retard</span>{% endif %}</td>
+        <td>{{ pret.date_retour | datefr if pret.date_retour else 'En cours' }}</td>
+        <td>
+          {% if pret.en_cours %}
+          <form method="post" action="{{ url_for('prets.retour', pret_id=pret.id) }}">
+            {{ csrf() }}
+            <input type="hidden" name="suite" value="{{ url_for('catalogue.film', film_id=film.id) }}">
+            <button class="bouton secondaire">Enregistrer le retour</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
 {% endif %}
 {% endblock %}
