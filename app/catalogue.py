@@ -1,5 +1,6 @@
 """Catalogue : accueil, films, avis, genres, export."""
 import json
+import random
 from datetime import date
 
 from flask import (Blueprint, Response, flash, redirect, render_template, request, session,
@@ -11,7 +12,7 @@ from .securite import admin_requis, connexion_requise
 bp = Blueprint("catalogue", __name__)
 
 CHAMPS_TEXTE = ("titre", "titre_original", "realisateur", "synopsis", "format",
-                "emplacement", "affiche_url")
+                "emplacement", "affiche_url", "bande_annonce_url", "wikipedia_url")
 FILTRES = ("q", "genre", "support", "vu", "mes_ajouts", "tri", "ordre")
 
 
@@ -37,13 +38,22 @@ def _film_du_formulaire():
 
 # --- accueil ------------------------------------------------------------
 
+def _film_numero(rang):
+    """Film de rang donné (à partir de 0) dans le catalogue trié par titre, ou None."""
+    films = appeler_api("GET", "/films", params={"tri": "titre", "par_page": 1,
+                                                 "page": rang + 1})["films"]
+    return films[0] if films else None
+
+
 @bp.get("/")
 def accueil():
     stats = appeler_api("GET", "/statistiques")["statistiques"]
-    # Le dernier film ajouté est mis à l'affiche ; les huit suivants forment la rangée des nouveautés.
+    # Film du jour : il change chaque jour et parcourt tout le catalogue.
+    du_jour = (_film_numero(date.today().toordinal() % stats["nb_films"])
+               if stats["nb_films"] else None)
     recents = appeler_api("GET", "/films", params={
-        "tri": "date_ajout", "ordre": "desc", "par_page": 9})["films"]
-    return render_template("accueil.html", stats=stats, recents=recents)
+        "tri": "date_ajout", "ordre": "desc", "par_page": 8})["films"]
+    return render_template("accueil.html", stats=stats, du_jour=du_jour, recents=recents)
 
 
 # --- films --------------------------------------------------------------
@@ -60,6 +70,17 @@ def films():
     return render_template("films.html", films=resultat["films"],
                            pagination=resultat["pagination"], filtres=filtres,
                            genres=genres, args=params)
+
+
+@bp.get("/films/hasard")
+def hasard():
+    """« Au hasard » : ouvre la fiche d'un film tiré au sort."""
+    total = appeler_api("GET", "/films", params={"par_page": 1})["pagination"]["total"]
+    film = _film_numero(random.randrange(total)) if total else None
+    if film is None:
+        flash("La vidéothèque est vide : ajoutez un premier film.", "info")
+        return redirect(url_for(".films"))
+    return redirect(url_for(".film", film_id=film["id"]))
 
 
 @bp.get("/films/<int:film_id>")

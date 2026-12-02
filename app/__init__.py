@@ -7,6 +7,7 @@ import logging
 import os
 import secrets
 from datetime import datetime
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 from flask import Flask, flash, redirect, render_template, request, session, url_for
@@ -127,6 +128,18 @@ def create_app(config=None):
     @app.template_filter("dateheure")
     def dateheure(iso):
         return _instant(iso).strftime("%d/%m/%Y à %H:%M") if iso else "—"
+
+    @app.template_test("lien_sur")
+    def lien_sur(url):
+        """Lien externe affichable : adresse https uniquement (jamais javascript:, data:...).
+        L'API le garantit déjà ; le site le vérifie aussi avant d'écrire un href."""
+        return isinstance(url, str) and url.startswith("https://")
+
+    @app.template_filter("domaine")
+    def domaine(url):
+        """'https://www.youtube.com/watch?v=…' -> 'youtube.com'."""
+        hote = urlsplit(url).hostname or ""
+        return hote.removeprefix("www.")
 
     @app.template_filter("note")
     def note(valeur):

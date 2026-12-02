@@ -1,71 +1,61 @@
 {% extends "base.html" %}
-{% from "_macros.html" import carte, sur_titre with context %}
+{% from "_macros.html" import affiche, carte, lien_externe, sur_titre, trame with context %}
 {% block contenu %}
-{% set vedette = recents[0] if recents else none %}
-{% if vedette %}
-<section class="vedette" aria-labelledby="vedette-titre">
-  {% if vedette.affiche_url %}<img class="vedette-fond" src="{{ vedette.affiche_url }}" alt="" referrerpolicy="no-referrer">{% endif %}
+{% set film = du_jour %}
+<section class="vedette"{% if film %} aria-labelledby="vedette-titre"{% endif %}>
+  {% if film and film.affiche_url %}{{ trame(film.affiche_url, 'vedette-fond') }}{% endif %}
+  <span class="vedette-ko" lang="ko" aria-hidden="true">영화관</span>
   <div class="container vedette-contenu">
     <div class="vedette-texte">
-      {{ sur_titre("À l'affiche", '오늘의 추천') }}
-      <h2 class="vedette-titre" id="vedette-titre">{{ vedette.titre }}</h2>
-      <p class="vedette-meta">
-        {% if vedette.annee %}<span>{{ vedette.annee }}</span>{% endif %}
-        {% if vedette.realisateur %}<span>{{ vedette.realisateur }}</span>{% endif %}
-        {% if vedette.duree_min %}<span>{{ vedette.duree_min | duree }}</span>{% endif %}
-        {% if vedette.note_moyenne is not none %}<span class="vedette-note">{{ icone('etoile') }}{{ vedette.note_moyenne | note }}</span>{% endif %}
-      </p>
-      {% if vedette.genres %}
-      <p class="etiquettes">{% for genre in vedette.genres %}<a class="badge" href="{{ url_for('catalogue.films', genre=genre) }}">{{ genre }}</a>{% endfor %}</p>
+      <h1 class="vedette-marque">Ma vidéothèque <span lang="ko" aria-hidden="true">나의 영화관</span></h1>
+      {% if film %}
+        <p class="vedette-etiquette">( Film du jour )</p>
+        <h2 class="vedette-titre" id="vedette-titre">{{ film.titre }}</h2>
+        <p class="vedette-meta">
+          {% if film.annee %}<span>{{ film.annee }}</span>{% endif %}
+          {% if film.realisateur %}<span>{{ film.realisateur }}</span>{% endif %}
+          {% if film.duree_min %}<span>{{ film.duree_min | duree }}</span>{% endif %}
+          {% if film.note_moyenne is not none %}<span class="vedette-note">{{ icone('etoile') }}{{ film.note_moyenne | note }}</span>{% endif %}
+        </p>
+        {% if film.synopsis %}<p class="vedette-synopsis">{{ film.synopsis }}</p>{% endif %}
+        <div class="actions">
+          <a class="bouton" href="{{ url_for('catalogue.film', film_id=film.id) }}">{{ icone('lecture') }}Voir la fiche</a>
+          {{ lien_externe(film.bande_annonce_url, 'Bande-annonce') }}
+        </div>
+      {% else %}
+        <h2 class="vedette-titre">Une vidéothèque à remplir</h2>
+        <p class="vedette-synopsis">Aucun film pour l'instant. <a href="{{ url_for('catalogue.film_nouveau') }}">Ajoutez le premier</a>.</p>
       {% endif %}
-      {% if vedette.synopsis %}<p class="vedette-synopsis">{{ vedette.synopsis }}</p>{% endif %}
-      <div class="actions">
-        <a class="bouton" href="{{ url_for('catalogue.film', film_id=vedette.id) }}">{{ icone('lecture') }}Voir la fiche</a>
-        <a class="bouton secondaire" href="{{ url_for('catalogue.films') }}">Tout le catalogue</a>
-      </div>
     </div>
-    {% if vedette.affiche_url %}
-    <a class="vedette-affiche" href="{{ url_for('catalogue.film', film_id=vedette.id) }}" tabindex="-1" aria-hidden="true">
-      <img src="{{ vedette.affiche_url }}" alt="" referrerpolicy="no-referrer">
+    {% if film and film.affiche_url %}
+    <a class="vedette-affiche" href="{{ url_for('catalogue.film', film_id=film.id) }}" tabindex="-1" aria-hidden="true">
+      <img src="{{ film.affiche_url }}" alt="" referrerpolicy="no-referrer">
+      <span class="vedette-orbite"></span>
+      {{ icone('etincelle', 'vedette-etoile') }}
     </a>
     {% endif %}
   </div>
-</section>
-{% endif %}
-
-{{ sur_titre("Vue d'ensemble", '한눈에 보기') }}
-<h1 class="{{ 'titre-accueil' if not vedette }}">Ma vidéothèque</h1>
-<section class="chiffres" aria-label="Chiffres clés">
-  <a href="{{ url_for('catalogue.films') }}"><b>{{ stats.nb_films }}</b> films</a>
-  <a href="{{ url_for('catalogue.films', support='physique') }}"><b>{{ stats.nb_physiques }}</b> physiques</a>
-  <a href="{{ url_for('catalogue.films', support='numerique') }}"><b>{{ stats.nb_numeriques }}</b> numériques</a>
-  <span><b>{{ stats.duree_totale_min | duree }}</b> de film</span>
-  <span><b>{{ stats.note_moyenne | note }}</b> note moyenne / 10</span>
-  {% if stats.mes_statistiques %}
-    <a href="{{ url_for('catalogue.films', vu='true') }}"><b>{{ stats.mes_statistiques.nb_vus }}</b> vus par moi</a>
-    <a href="{{ url_for('catalogue.films', vu='false') }}"><b>{{ stats.mes_statistiques.nb_a_voir }}</b> à voir</a>
-    <a href="{{ url_for('prets.liste') }}"><b>{{ stats.nb_prets_en_cours }}</b> prêts en cours</a>
-  {% else %}
-    <span><b>{{ stats.nb_prets_en_cours }}</b> films prêtés</span>
-  {% endif %}
+  <p class="vedette-vertical" aria-hidden="true">Vidéothèque ✦ RT0705 ✦ Film du jour</p>
 </section>
 
-<form class="recherche recherche-geante" action="{{ url_for('catalogue.films') }}" role="search">
+<form class="recherche recherche-accueil" action="{{ url_for('catalogue.films') }}" role="search">
   {{ icone('recherche', 'recherche-icone') }}
-  <input class="form-control" type="search" name="q" placeholder="Rechercher un titre ou un réalisateur…" aria-label="Recherche">
+  <input class="form-control" type="search" name="q" placeholder="Un titre, un réalisateur…" aria-label="Rechercher un film">
   <button class="bouton">Rechercher</button>
 </form>
+<p class="sous-recherche">
+  <span><kbd>/</kbd> pour chercher depuis n'importe quelle page</span>
+  <a href="{{ url_for('catalogue.hasard') }}">{{ icone('hasard') }}Un film au hasard</a>
+</p>
 
-{% if recents | length > 1 %}
+{% if recents %}
 <section class="rangee" aria-labelledby="titre-recents">
   <div class="titre-section">
     <div>{{ sur_titre('Nouveautés', '최근 추가') }}<h2 id="titre-recents">Derniers ajouts</h2></div>
     <a class="voir-tout" href="{{ url_for('catalogue.films', tri='date_ajout', ordre='desc') }}">Tout voir{{ icone('suivant') }}</a>
   </div>
-  <div class="defile-horizontal">{% for film in recents[1:] %}{{ carte(film) }}{% endfor %}</div>
+  <div class="defile-horizontal">{% for f in recents %}{{ carte(f) }}{% endfor %}</div>
 </section>
-{% elif not recents %}
-<p class="discret rangee">La vidéothèque est vide. <a href="{{ url_for('catalogue.film_nouveau') }}">Ajoutez un premier film</a>.</p>
 {% endif %}
 
 {% if stats.mieux_notes %}
@@ -74,18 +64,14 @@
     <div>{{ sur_titre('Classement', '평점 순위') }}<h2 id="titre-top">Les mieux notés</h2></div>
   </div>
   <ol class="top5">
-    {% for film in stats.mieux_notes %}
+    {% for f in stats.mieux_notes %}
     <li>
-      <a href="{{ url_for('catalogue.film', film_id=film.id) }}">
+      <a href="{{ url_for('catalogue.film', film_id=f.id) }}">
         <span class="top5-rang" aria-hidden="true">{{ loop.index }}</span>
-        <span class="top5-affiche">
-          {% if film.affiche_url %}<img src="{{ film.affiche_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
-          {% else %}<span class="affiche-vide" aria-hidden="true">{{ film.titre[0] }}</span>{% endif %}
-        </span>
+        <span class="top5-affiche">{{ affiche(f) }}</span>
         <span class="top5-texte">
-          <strong>{{ film.titre }}</strong>
-          <span class="badge note">{{ icone('etoile') }}{{ film.note_moyenne | note }}</span>
-          <span class="discret">{{ film.nb_notes }} note{{ 's' if film.nb_notes > 1 }}</span>
+          <strong>{{ f.titre }}</strong>
+          <span class="top5-note">{{ icone('etoile') }}{{ f.note_moyenne | note }}<span class="discret"> · {{ f.nb_notes }} note{{ 's' if f.nb_notes > 1 }}</span></span>
         </span>
       </a>
     </li>
@@ -94,32 +80,55 @@
 </section>
 {% endif %}
 
-{% if stats.films_par_decennie or stats.films_par_genre %}
-<div class="panneaux">
-  {% if stats.films_par_decennie %}
-  <section class="panneau" aria-labelledby="titre-decennies">
-    {{ sur_titre('Chronologie', '연대별') }}
-    <h2 id="titre-decennies">Par décennie</h2>
-    <table class="barres">
-      {% for ligne in stats.films_par_decennie %}
-        <tr><th scope="row">{{ ligne.decennie }}</th>
-            <td><meter min="0" max="{{ stats.nb_films }}" value="{{ ligne.nb_films }}">{{ ligne.nb_films }}</meter></td>
-            <td>{{ ligne.nb_films }}</td></tr>
-      {% endfor %}
-    </table>
-  </section>
+<section class="rangee" aria-labelledby="titre-chiffres">
+  <div class="titre-section">
+    <div>{{ sur_titre('En chiffres', '한눈에 보기') }}<h2 id="titre-chiffres">La collection</h2></div>
+  </div>
+  <div class="chiffres">
+    <a href="{{ url_for('catalogue.films') }}"><b>{{ stats.nb_films }}</b> films</a>
+    <span><b>{{ stats.duree_totale_min | duree }}</b> de film</span>
+    <span><b>{{ stats.note_moyenne | note }}</b> note moyenne / 10</span>
+    {% if stats.mes_statistiques %}
+      <a href="{{ url_for('catalogue.films', vu='false') }}"><b>{{ stats.mes_statistiques.nb_a_voir }}</b> à voir</a>
+    {% else %}
+      <span><b>{{ stats.nb_prets_en_cours }}</b> films prêtés</span>
+    {% endif %}
+  </div>
+  {% if stats.films_par_decennie or stats.films_par_genre %}
+  <details class="plus">
+    <summary>Répartition par décennie, par genre et par support</summary>
+    <div class="panneaux">
+      {% if stats.films_par_decennie %}
+      <section aria-labelledby="titre-decennies">
+        <h3 id="titre-decennies">Par décennie</h3>
+        <table class="barres">
+          {% for ligne in stats.films_par_decennie %}
+            <tr><th scope="row">{{ ligne.decennie }}</th>
+                <td><meter min="0" max="{{ stats.nb_films }}" value="{{ ligne.nb_films }}">{{ ligne.nb_films }}</meter></td>
+                <td>{{ ligne.nb_films }}</td></tr>
+          {% endfor %}
+        </table>
+      </section>
+      {% endif %}
+      <section aria-labelledby="titre-genres">
+        <h3 id="titre-genres">Par genre</h3>
+        <p class="etiquettes">
+          {% for ligne in stats.films_par_genre %}
+            <a class="badge" href="{{ url_for('catalogue.films', genre=ligne.genre) }}">{{ ligne.genre }} <span class="badge-nombre">{{ ligne.nb_films }}</span></a>
+          {% endfor %}
+        </p>
+        <h3>Par support</h3>
+        <p class="etiquettes">
+          <a class="badge" href="{{ url_for('catalogue.films', support='physique') }}">Physiques <span class="badge-nombre">{{ stats.nb_physiques }}</span></a>
+          <a class="badge" href="{{ url_for('catalogue.films', support='numerique') }}">Numériques <span class="badge-nombre">{{ stats.nb_numeriques }}</span></a>
+          {% if stats.mes_statistiques %}
+            <a class="badge" href="{{ url_for('catalogue.films', vu='true') }}">Vus par moi <span class="badge-nombre">{{ stats.mes_statistiques.nb_vus }}</span></a>
+            <a class="badge" href="{{ url_for('prets.liste') }}">Prêts en cours <span class="badge-nombre">{{ stats.nb_prets_en_cours }}</span></a>
+          {% endif %}
+        </p>
+      </section>
+    </div>
+  </details>
   {% endif %}
-  {% if stats.films_par_genre %}
-  <section class="panneau" aria-labelledby="titre-genres">
-    {{ sur_titre('Univers', '장르별') }}
-    <h2 id="titre-genres">Par genre</h2>
-    <p class="etiquettes">
-      {% for ligne in stats.films_par_genre %}
-        <a class="badge" href="{{ url_for('catalogue.films', genre=ligne.genre) }}">{{ ligne.genre }} <span class="badge-nombre">{{ ligne.nb_films }}</span></a>
-      {% endfor %}
-    </p>
-  </section>
-  {% endif %}
-</div>
-{% endif %}
+</section>
 {% endblock %}

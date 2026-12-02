@@ -12,6 +12,7 @@ FILM = {
     "id": 1, "titre": "Alien", "titre_original": None, "annee": 1979,
     "realisateur": "Ridley Scott", "duree_min": 117, "synopsis": "Dans l'espace…",
     "support": "physique", "format": "DVD", "emplacement": None, "affiche_url": None,
+    "bande_annonce_url": None, "wikipedia_url": None,
     "ajoute_par": 2, "ajoute_par_nom": "Alice", "date_ajout": "2026-11-10T16:40:12+00:00",
     "genres": ["Science-fiction"], "disponible": True, "note_moyenne": 8.5, "nb_notes": 2,
     "mon_avis": None, "modifiable": False,

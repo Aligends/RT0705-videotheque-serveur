@@ -68,6 +68,36 @@ def test_contenu_echappe(client, api):
         assert brut not in page, brut
 
 
+def test_liens_externes(client, api):
+    film = {**FILM, "bande_annonce_url": "https://www.youtube.com/watch?v=abc",
+            "wikipedia_url": "https://fr.wikipedia.org/wiki/Alien,_le_huiti%C3%A8me_passager"}
+    api.repondre("GET", "/films/1", 200, {"film": film})
+    page = client.get("/films/1").get_data(as_text=True)
+    for url in (film["bande_annonce_url"], film["wikipedia_url"]):
+        assert f'href="{url}" target="_blank" rel="noopener noreferrer external"' in page
+    assert "Bande-annonce" in page and "Wikipédia" in page and "youtube.com" in page
+    # un lien qui ne commence pas par https:// n'est jamais écrit dans la page
+    piege = {**FILM, "bande_annonce_url": "javascript:alert(1)", "wikipedia_url": "data:text/html,x"}
+    api.repondre("GET", "/films/1", 200, {"film": piege})
+    page = client.get("/films/1").get_data(as_text=True)
+    assert "javascript:" not in page and "data:text" not in page and "Bande-annonce" not in page
+
+
+def test_film_du_jour_et_hasard(client, api):
+    page = client.get("/").get_data(as_text=True)
+    du_jour = [a["params"] for a in api.appels_vers("GET", "/films") if a["params"].get("par_page") == 1]
+    assert du_jour and du_jour[0]["tri"] == "titre" and du_jour[0]["page"] == 1   # 1 film au catalogue
+    assert "Film du jour" in page and "Alien" in page
+    reponse = client.get("/films/hasard")
+    assert reponse.status_code == 302 and reponse.headers["Location"].endswith("/films/1")
+    api.repondre("GET", "/films", 200, {"films": [], "pagination": {**PAGINATION_VIDE}})
+    reponse = client.get("/films/hasard", follow_redirects=True)
+    assert "La vidéothèque est vide" in reponse.get_data(as_text=True)
+
+
+PAGINATION_VIDE = {"page": 1, "par_page": 1, "total": 0, "pages": 1}
+
+
 def test_entetes_de_securite(client):
     reponse = client.get("/connexion")
     csp = reponse.headers["Content-Security-Policy"]
@@ -270,7 +300,8 @@ def test_formulaire_film(client, api):
     assert 'value="Alien"' in page          # la saisie est conservée
     envoye = api.appels_vers("POST", "/films")[0]["json"]
     assert envoye == {"titre": "Alien", "titre_original": None, "realisateur": None, "synopsis": None,
-                      "format": None, "emplacement": None, "affiche_url": None, "annee": "mille",
+                      "format": None, "emplacement": None, "affiche_url": None,
+                      "bande_annonce_url": None, "wikipedia_url": None, "annee": "mille",
                       "duree_min": 117, "support": "physique",
                       "genres": ["Science-fiction", "Horreur", "Culte"]}
 

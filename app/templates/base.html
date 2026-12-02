@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#07070d">
+  <meta name="theme-color" content="#0b0b0c">
   <title>{% block titre %}Accueil{% endblock %} · Vidéothèque</title>
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}">
@@ -18,7 +18,7 @@
   <header class="entete">
     <nav class="container entete-barre" aria-label="Navigation principale">
       <a class="marque" href="{{ url_for('catalogue.accueil') }}">
-        <span class="marque-logo">{{ icone('lecture') }}</span>
+        {{ icone('etincelle', 'marque-logo') }}
         <span class="marque-nom">Vidéothèque</span>
         <span class="marque-ko" lang="ko" aria-hidden="true">나의 영화관</span>
       </a>
@@ -34,8 +34,9 @@
         {% endif %}
       </div>
       <div class="entete-compte">
+        <a class="entete-recherche" href="{{ url_for('catalogue.films') }}#recherche" title="Rechercher (touche /)">{{ icone('recherche') }}<span class="visually-hidden">Rechercher un film</span></a>
         {% if utilisateur %}
-          <a class="bouton" href="{{ url_for('catalogue.film_nouveau') }}">{{ icone('ajouter') }}<span>Ajouter un film</span></a>
+          <a class="bouton petit" href="{{ url_for('catalogue.film_nouveau') }}">{{ icone('ajouter') }}<span class="libelle-bouton">Ajouter un film</span></a>
           <a class="profil" href="{{ url_for('compte.mon_compte') }}">
             <span class="avatar" aria-hidden="true">{{ utilisateur.nom[:1] | upper }}</span>
             <span class="profil-nom">{{ utilisateur.nom }}</span>
@@ -46,7 +47,7 @@
           </form>
         {% else %}
           <a class="lien-nav{{ ' actif' if page == 'compte.connexion' }}" href="{{ url_for('compte.connexion') }}"{% if page == 'compte.connexion' %} aria-current="page"{% endif %}>Connexion</a>
-          <a class="bouton" href="{{ url_for('compte.inscription') }}">Créer un compte</a>
+          <a class="bouton petit entete-inscription" href="{{ url_for('compte.inscription') }}">Créer un compte</a>
         {% endif %}
       </div>
     </nav>
@@ -59,9 +60,11 @@
   </main>
   <footer class="pied">
     <div class="container pied-contenu">
-      <p><span class="marque-nom">Vidéothèque</span> · Projet RT0705 — site web → API REST (JSON) → PostgreSQL
+      <p class="pied-marque">{{ icone('etincelle') }}<span class="marque-nom">Vidéothèque</span>
+        <span class="discret">Projet RT0705 — site web → API REST (JSON) → PostgreSQL</span>
         {% if pages_tp %} · <a href="{{ url_for('tp.simple') }}">Pages de test du TP</a>{% endif %}</p>
-      <p class="discret">Bootstrap 5.3 et Bootstrap Icons (MIT) · police Pretendard (OFL) · affiches issues de Wikipédia, propriété de leurs ayants droit</p>
+      <p class="discret">Bootstrap 5.3 et Bootstrap Icons (MIT) · police Pretendard (OFL) · affiches, articles et
+        bandes-annonces : liens vers Wikipédia, YouTube et Wikimedia Commons, propriété de leurs ayants droit</p>
     </div>
   </footer>
 </body>

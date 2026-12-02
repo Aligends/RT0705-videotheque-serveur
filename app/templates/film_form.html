@@ -36,7 +36,13 @@
     {{ champ('nouveaux_genres', 'Autres genres (séparés par des virgules)', film.genres | reject('in', connus) | join(', '), erreurs) }}
     {% if erreurs.get('genres') %}<small class="erreur-champ">{{ erreurs.genres }}</small>{% endif %}
   </fieldset>
-  {{ champ('affiche_url', "Adresse de l'affiche (https://…)", film.affiche_url, erreurs, type='url', attrs='maxlength="500" pattern="https://.+"') }}
+  <fieldset>
+    <legend>Liens externes</legend>
+    <p class="aide">La base garde seulement les adresses : l'affiche, la bande-annonce et l'article restent sur leur site d'origine.</p>
+    {{ champ('affiche_url', "Affiche (adresse de l'image)", film.affiche_url, erreurs, type='url', attrs='maxlength="500" pattern="https://.+" placeholder="https://upload.wikimedia.org/…"') }}
+    {{ champ('bande_annonce_url', 'Bande-annonce', film.bande_annonce_url, erreurs, type='url', attrs='maxlength="500" pattern="https://.+" placeholder="https://www.youtube.com/watch?v=…"') }}
+    {{ champ('wikipedia_url', 'Article Wikipédia', film.wikipedia_url, erreurs, type='url', attrs='maxlength="500" pattern="https://.+\\.wikipedia\\.org/.*" placeholder="https://fr.wikipedia.org/wiki/…"') }}
+  </fieldset>
   <label class="champ">
     <span>Synopsis</span>
     <textarea class="form-control" name="synopsis" rows="4" maxlength="5000">{{ film.synopsis or '' }}</textarea>

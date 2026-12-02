@@ -25,9 +25,10 @@ l'administrateur sont affichés par `scripts/init-env.sh`.
 
 | URL | Accès | Rôle |
 |---|---|---|
-| `/` | tous | accueil : chiffres clés, derniers ajouts, films les mieux notés |
+| `/` | tous | accueil : film du jour, recherche, derniers ajouts, films les mieux notés, chiffres clés |
 | `/films` | tous | liste avec recherche, filtres, tri et pagination |
-| `/films/<id>` | tous | fiche du film, avis ; emplacement et prêts pour les utilisateurs connectés |
+| `/films/hasard` | tous | ouvre la fiche d'un film tiré au sort |
+| `/films/<id>` | tous | fiche du film, liens externes (bande-annonce, Wikipédia), avis ; emplacement et prêts pour les utilisateurs connectés |
 | `/genres` | tous | liste des genres ; ajout (membre), suppression (administrateur) |
 | `/connexion`, `/inscription` | tous | accès au compte |
 | `/films/nouveau`, `/films/<id>/modifier` | membre | ajout ; modification par l'auteur du film ou un administrateur |
@@ -48,6 +49,7 @@ mais c'est l'API qui vérifie réellement les droits à chaque appel.
 |---|---|
 | Scripts | politique de sécurité du contenu stricte : aucun script ni style écrit dans les pages, un seul fichier `app.js` |
 | Affichage | tout contenu saisi est échappé par Jinja ; la page ne peut pas être affichée dans un cadre d'un autre site |
+| Liens externes | écrits seulement s'ils commencent par `https://` (jamais `javascript:`), ouverts dans un nouvel onglet avec `rel="noopener noreferrer"` |
 | Formulaires | jeton CSRF sur tous les envois ; cookie de session `HttpOnly`, `SameSite=Lax`, et `Secure` en HTTPS |
 | Session | cookie signé par une clé obligatoire d'au moins 32 caractères ; la déconnexion révoque le jeton auprès de l'API |
 | Connexion | 20 envois au plus par adresse IP en 5 minutes sur la connexion, l'inscription et le changement de mot de passe |
@@ -57,10 +59,25 @@ mais c'est l'API qui vérifie réellement les droits à chaque appel.
 
 ## Thème
 
-Thème sombre d'inspiration coréenne (« K-design ») : fond nuit, dégradé néon
-rose-violet-cyan, panneaux en verre dépoli, grandes affiches et classement à
-gros chiffres. Bootstrap fournit la grille, la remise à zéro et les contrôles de
-formulaire ; `app/static/style.css` donne au site son identité.
+Thème « Trame », inspiré des affiches imprimées en trame (halftone) et du
+graphisme asiatique : noir d'encre, rose fluo et jaune acide, étincelles, grands
+mots coréens détourés, petits titres en capitales. Le principe est la sobriété :
+l'affiche du film porte la couleur, l'interface reste en noir et blanc, et chaque
+page montre l'essentiel (les répartitions détaillées de l'accueil sont repliées).
+
+La trame est calculée par le navigateur, en CSS pur : l'image passe en niveaux
+de gris, une grille de dégradés circulaires lui est superposée, puis un filtre
+de contraste transforme chaque cellule en point dont la taille suit la luminosité.
+Les vignettes sont tramées au repos et passent en couleur au survol ; sur un
+écran tactile, elles restent en couleur. Aucune image n'est copiée ni recalculée
+par le serveur : les affiches restent des liens externes.
+
+Ergonomie : touche `/` pour chercher depuis n'importe quelle page, bouton
+« au hasard », filtres secondaires repliés, mise en page pensée pour le téléphone,
+animations coupées si le système le demande (`prefers-reduced-motion`).
+
+Bootstrap fournit la grille, la remise à zéro et les contrôles de formulaire ;
+`app/static/style.css` donne au site son identité.
 
 Toutes les ressources sont servies par le site lui-même, sans réseau de
 diffusion externe : la politique de sécurité du contenu reste `default-src 'self'`.
@@ -70,11 +87,12 @@ Elles viennent des paquets npm officiels, dont l'empreinte SHA-512 a été compa
 | Ressource | Version | Licence | Ce qui est copié |
 |---|---|---|---|
 | Bootstrap | 5.3.9 | MIT | `bootstrap.min.css` seul, sans JavaScript |
-| Bootstrap Icons | 1.13.2 | MIT | 18 icônes, insérées en SVG par `app/icones.py`, et 5 images de `static/img` |
+| Bootstrap Icons | 1.13.2 | MIT | 21 icônes, insérées en SVG par `app/icones.py`, et 5 images de `static/img` |
 | Pretendard | 1.3.9 | OFL 1.1 | 18 des 92 fragments officiels de la police, non modifiés |
 
-Les petits titres en coréen sont décoratifs : ils sont masqués aux lecteurs
-d'écran, le libellé français porte le sens.
+L'étincelle à quatre branches, motif du thème, est un dessin original. Les mots
+en coréen sont décoratifs : ils sont masqués aux lecteurs d'écran, le libellé
+français porte le sens.
 
 ## Pages de test du TP
 
@@ -112,7 +130,7 @@ python -m pytest
 | `app/tp.py`, `app/donnees/` | pages de test du TP et leur fichier JSON |
 | `app/templates/`, `app/static/` | gabarits Jinja, feuille de style du thème, script, images |
 | `app/static/vendor/` | Bootstrap, Pretendard et leurs licences |
-| `app/icones.py` | icônes Bootstrap Icons insérées dans les pages |
+| `app/icones.py` | icônes insérées dans les pages (Bootstrap Icons et étincelle du thème) |
 | `Dockerfile`, `gunicorn.conf.py` | image du site |
 | `tests/` | tests automatiques |
 
