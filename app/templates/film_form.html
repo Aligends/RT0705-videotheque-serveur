@@ -17,7 +17,7 @@
   <div class="ligne">
     <label class="champ">
       <span>Support *</span>
-      <select class="form-select" name="support" required>
+      <select class="liste" name="support" required>
         {% for cle, libelle in SUPPORTS.items() %}<option value="{{ cle }}" {% if cle == film.support %}selected{% endif %}>{{ libelle }}</option>{% endfor %}
       </select>
       {% if erreurs.get('support') %}<small class="erreur-champ">{{ erreurs.support }}</small>{% endif %}
@@ -29,7 +29,7 @@
     <legend>Genres (10 au plus)</legend>
     <div class="cases">
       {% for g in genres %}
-        <label><input class="form-check-input" type="checkbox" name="genres" value="{{ g.nom }}" {% if g.nom in film.genres %}checked{% endif %}> {{ g.nom }}</label>
+        <label><input class="case-a-cocher" type="checkbox" name="genres" value="{{ g.nom }}" {% if g.nom in film.genres %}checked{% endif %}> {{ g.nom }}</label>
       {% endfor %}
     </div>
     {% set connus = genres | map(attribute='nom') | list %}

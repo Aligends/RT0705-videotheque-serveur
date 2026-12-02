@@ -21,11 +21,11 @@
       {{ icone('recherche', 'recherche-icone') }}
       <input class="form-control" id="recherche" type="search" name="q" value="{{ filtres.q }}" placeholder="Titre, réalisateur…" aria-label="Recherche">
     </div>
-    <select class="form-select" name="genre" aria-label="Genre">
+    <select class="liste" name="genre" aria-label="Genre">
       <option value="">Tous les genres</option>
       {% for g in genres %}<option {% if g.nom == filtres.genre %}selected{% endif %}>{{ g.nom }}</option>{% endfor %}
     </select>
-    <select class="form-select" name="tri" aria-label="Tri">
+    <select class="liste" name="tri" aria-label="Tri">
       {% for cle, libelle in TRIS.items() %}<option value="{{ cle }}" {% if cle == filtres.tri %}selected{% endif %}>Tri : {{ libelle }}</option>{% endfor %}
     </select>
     <button class="bouton">Filtrer</button>
@@ -34,19 +34,19 @@
   <details class="filtres-plus"{% if avances %} open{% endif %}>
     <summary>{{ icone('filtres') }}Plus de filtres</summary>
     <div class="filtres-ligne">
-      <select class="form-select" name="support" aria-label="Support">
+      <select class="liste" name="support" aria-label="Support">
         <option value="">Tous les supports</option>
         {% for cle, libelle in SUPPORTS.items() %}<option value="{{ cle }}" {% if cle == filtres.support %}selected{% endif %}>{{ libelle }}</option>{% endfor %}
       </select>
       {% if utilisateur %}
-      <select class="form-select" name="vu" aria-label="Vu ou à voir">
+      <select class="liste" name="vu" aria-label="Vu ou à voir">
         <option value="">Vus et à voir</option>
         <option value="true" {% if filtres.vu == 'true' %}selected{% endif %}>Vus par moi</option>
         <option value="false" {% if filtres.vu == 'false' %}selected{% endif %}>À voir</option>
       </select>
-      <label class="case"><input class="form-check-input" type="checkbox" name="mes_ajouts" value="true" {% if filtres.mes_ajouts %}checked{% endif %}> Mes ajouts</label>
+      <label class="case"><input class="case-a-cocher" type="checkbox" name="mes_ajouts" value="true" {% if filtres.mes_ajouts %}checked{% endif %}> Mes ajouts</label>
       {% endif %}
-      <select class="form-select" name="ordre" aria-label="Ordre">
+      <select class="liste" name="ordre" aria-label="Ordre">
         <option value="asc">Croissant</option>
         <option value="desc" {% if filtres.ordre == 'desc' %}selected{% endif %}>Décroissant</option>
       </select>

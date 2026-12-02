@@ -6,7 +6,7 @@
 <h1>Journal d'audit <span class="compteur">{{ pagination.total }}</span></h1>
 <p class="discret">Chaque opération sensible est enregistrée. Le journal ne peut être ni modifié ni effacé depuis l'application.</p>
 <form class="filtres panneau">
-  <select class="form-select" name="action" aria-label="Type d'action">
+  <select class="liste" name="action" aria-label="Type d'action">
     <option value="">Toutes les actions</option>
     {% for code in actions %}<option value="{{ code }}" {% if code == action %}selected{% endif %}>{{ ACTIONS_JOURNAL.get(code, code) }}</option>{% endfor %}
   </select>

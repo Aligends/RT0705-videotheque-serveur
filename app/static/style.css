@@ -753,7 +753,7 @@ meter::-moz-meter-bar { background: radial-gradient(circle, var(--t-rose) 1.6px,
 .filtres-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
 .filtres-recherche { position: relative; flex: 1 1 16rem; }
 .filtres-recherche .form-control { padding-left: 2.6rem; }
-.filtres-ligne .form-select { width: auto; flex: 0 1 auto; }
+.filtres-ligne .liste { width: auto; flex: 0 1 auto; }
 .filtres-plus > summary {
   display: inline-flex;
   align-items: center;
@@ -768,7 +768,7 @@ meter::-moz-meter-bar { background: radial-gradient(circle, var(--t-rose) 1.6px,
 .filtres-plus > summary:hover, .filtres-plus[open] > summary { color: var(--t-papier); }
 .filtres-plus > .filtres-ligne { margin-top: .75rem; }
 .filtres { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
-.filtres .form-select { width: auto; }
+.filtres .liste { width: auto; }
 .case { display: inline-flex; align-items: center; gap: .45rem; font-size: .9rem; }
 nav.pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem; margin: 3rem 0 0; }
 .pagination-position { color: var(--t-gris); font-size: .85rem; }
@@ -843,24 +843,51 @@ nav.pagination { display: flex; flex-wrap: wrap; align-items: center; justify-co
 .avis form { margin-top: .5rem; }
 
 /* --- 11. Formulaires --------------------------------------------------------------- */
-.form-control, .form-select {
+.form-control {
   border: 1px solid var(--t-trait-fort);
   border-radius: var(--t-rayon);
   background-color: #111113;
   color: var(--t-papier);
 }
 .form-control::placeholder { color: var(--t-gris-2); }
-.form-control:focus, .form-select:focus {
+.form-control:focus, .liste:focus {
   border-color: var(--t-jaune);
   background-color: #111113;
   color: var(--t-papier);
   box-shadow: 0 0 0 3px rgba(232, 245, 59, .2);
 }
-html[data-bs-theme=dark] .form-select { --bs-form-select-bg-img: url("/static/img/chevron-bas.svg"); }
-.form-check-input { border: 1.5px solid var(--t-trait-fort); background-color: transparent; }
-.form-check-input:focus { border-color: var(--t-jaune); box-shadow: 0 0 0 3px rgba(232, 245, 59, .2); }
-html .form-check-input:checked { border-color: var(--t-rose); background-color: var(--t-rose); }
-html .form-check-input:checked[type=checkbox] { --bs-form-check-bg-image: url("/static/img/coche.svg"); }
+/* Listes déroulantes et cases à cocher : classes propres au site. Celles de
+   Bootstrap dessinent leur flèche et leur coche avec des images « data: »,
+   que la politique de sécurité du contenu bloque ; ces deux règles n'utilisent
+   que des images du site. */
+.liste {
+  display: block;
+  width: 100%;
+  padding: .375rem 2.25rem .375rem .75rem;
+  border: 1px solid var(--t-trait-fort);
+  border-radius: var(--t-rayon);
+  background: #111113 url("/static/img/chevron-bas.svg") no-repeat right .75rem center / 16px 12px;
+  color: var(--t-papier);
+  font: inherit;
+  line-height: 1.5;
+  appearance: none;
+  cursor: pointer;
+}
+.liste:focus { outline: 0; }
+.case-a-cocher {
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+  margin: 0;
+  border: 1.5px solid var(--t-trait-fort);
+  border-radius: .25em;
+  background: transparent no-repeat center / 85%;
+  vertical-align: -.15em;
+  appearance: none;
+  cursor: pointer;
+}
+.case-a-cocher:checked { border-color: var(--t-rose); background-color: var(--t-rose); background-image: url("/static/img/coche.svg"); }
+.case-a-cocher:focus-visible { outline: 2px solid var(--t-jaune); outline-offset: 2px; }
 .formulaire { display: grid; gap: 1.1rem; max-width: 46rem; }
 .formulaire.etroit { max-width: 34rem; }
 .champ { display: grid; align-content: start; gap: .35rem; margin: 0; }
@@ -869,7 +896,7 @@ html .form-check-input:checked[type=checkbox] { --bs-form-check-bg-image: url("/
 .aide { color: var(--t-gris); font-size: .82rem; }
 fieldset > .aide { margin: -.25rem 0 0; }
 .erreur-champ { color: var(--t-rouge); font-size: .85rem; font-weight: 600; }
-.ligne { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1rem; }
+.ligne { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); align-items: end; gap: 1rem; }
 fieldset { display: grid; gap: 1rem; margin: .5rem 0 0; padding: 1.1rem 0 0; border-top: 1px solid var(--t-trait); }
 legend { float: none; width: auto; margin: 0; color: var(--t-jaune); font-size: .74rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
 .cases { display: flex; flex-wrap: wrap; gap: .45rem; }
@@ -884,7 +911,7 @@ legend { float: none; width: auto; margin: 0; color: var(--t-jaune); font-size: 
   cursor: pointer;
 }
 .cases label:has(input:checked) { border-color: var(--t-rose); color: var(--t-rose); }
-.cases .form-check-input { margin: 0; }
+.cases .case-a-cocher { margin: 0; }
 .panneau, .encadre {
   padding: 1.5rem;
   border: 1px solid var(--t-trait);
@@ -961,7 +988,7 @@ main dl:not(.fiche-infos) dd { margin: 0; }
   .vedette-meta span + span::before, .fiche-meta > span + span::before { display: none; }
   .entete-recherche { width: 2.1rem; height: 2.1rem; }
   .grille { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; }
-  .filtres-ligne .form-select { flex: 1 1 auto; }
+  .filtres-ligne .liste { flex: 1 1 auto; }
   .chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 

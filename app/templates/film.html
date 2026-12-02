@@ -78,7 +78,7 @@
         {{ csrf() }}
         <label class="champ court">
           <span>Ma note</span>
-          <select class="form-select" name="note">
+          <select class="liste" name="note">
             <option value="">Sans note</option>
             {% for n in range(10, -1, -1) %}
               <option value="{{ n }}" {% if film.mon_avis and film.mon_avis.note == n %}selected{% endif %}>{{ n }} / 10</option>
