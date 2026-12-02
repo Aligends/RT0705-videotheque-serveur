@@ -1,15 +1,20 @@
 {% extends "base.html" %}
-{% from "_macros.html" import csrf, pages with context %}
+{% from "_macros.html" import csrf, pages, sur_titre with context %}
 {% block titre %}Prêts{% endblock %}
 {% block contenu %}
-<h1>{{ 'Prêts en cours' if en_cours else 'Tous les prêts' }} <span class="discret">({{ pagination.total }})</span></h1>
-<p>
-  {% if en_cours %}<a href="{{ url_for('prets.liste', tous=1) }}">Voir tout l'historique</a>
-  {% else %}<a href="{{ url_for('prets.liste') }}">Voir seulement les prêts en cours</a>{% endif %}
-</p>
+<div class="titre-page">
+  <div>
+    {{ sur_titre('Prêts', '대여 현황') }}
+    <h1>{{ 'Prêts en cours' if en_cours else 'Tous les prêts' }} <span class="compteur">{{ pagination.total }}</span></h1>
+  </div>
+  <div class="actions">
+    {% if en_cours %}<a class="bouton secondaire" href="{{ url_for('prets.liste', tous=1) }}">Voir tout l'historique</a>
+    {% else %}<a class="bouton secondaire" href="{{ url_for('prets.liste') }}">Voir seulement les prêts en cours</a>{% endif %}
+  </div>
+</div>
 {% if prets %}
 <div class="defilement">
-<table>
+<table class="table">
   <thead><tr><th>Film</th><th>Emprunteur</th><th>Prêté le</th><th>Retour prévu</th><th>Rendu le</th><th></th></tr></thead>
   <tbody>
   {% for pret in prets %}

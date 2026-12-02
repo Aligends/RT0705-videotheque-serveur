@@ -1,9 +1,10 @@
 {% extends "base.html" %}
-{% from "_macros.html" import csrf with context %}
+{% from "_macros.html" import csrf, sur_titre with context %}
 {% block titre %}Importer des films{% endblock %}
 {% block contenu %}
+{{ sur_titre('Administration', '가져오기') }}
 <h1>Importer des films</h1>
-<p>Le fichier attendu est celui produit par <a href="{{ url_for('catalogue.export') }}">« Exporter (JSON) »</a> :
+<p class="discret">Le fichier attendu est celui produit par <a href="{{ url_for('catalogue.export') }}">« Exporter (JSON) »</a> :
    un objet JSON contenant une liste <code>films</code>. Un film déjà présent (même titre, même année,
    même support) est ignoré. Si un seul film est invalide, rien n'est importé.</p>
 
@@ -17,15 +18,15 @@
 </div>
 {% endif %}
 
-<form method="post" enctype="multipart/form-data" class="formulaire etroit">
+<form method="post" enctype="multipart/form-data" class="formulaire etroit panneau">
   {{ csrf() }}
   <label class="champ">
     <span>Fichier JSON (512 Ko et 500 films au plus)</span>
-    <input type="file" name="fichier" accept="application/json,.json" required>
+    <input class="form-control" type="file" name="fichier" accept="application/json,.json" required>
   </label>
   <div class="actions">
-    <button class="bouton">Importer</button>
-    <a href="{{ url_for('catalogue.films') }}">Retour aux films</a>
+    <button class="bouton">{{ icone('envoyer') }}Importer</button>
+    <a class="lien-discret" href="{{ url_for('catalogue.films') }}">Retour aux films</a>
   </div>
 </form>
 {% endblock %}

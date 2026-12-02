@@ -6,7 +6,7 @@
    ({{ films | length }} films{% if exporte_le %}, exporté le {{ exporte_le | datefr }}{% endif %}).
    Le site réel, lui, obtient ses données de l'API.</p>
 <div class="defilement">
-<table>
+<table class="table">
   <thead><tr><th>Titre</th><th>Année</th><th>Réalisateur</th><th>Durée</th><th>Support</th><th>Genres</th></tr></thead>
   <tbody>
   {% for film in films | sort(attribute='titre') %}

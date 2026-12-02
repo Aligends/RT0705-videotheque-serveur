@@ -40,8 +40,9 @@ def _film_du_formulaire():
 @bp.get("/")
 def accueil():
     stats = appeler_api("GET", "/statistiques")["statistiques"]
+    # Le dernier film ajouté est mis à l'affiche ; les huit suivants forment la rangée des nouveautés.
     recents = appeler_api("GET", "/films", params={
-        "tri": "date_ajout", "ordre": "desc", "par_page": 4})["films"]
+        "tri": "date_ajout", "ordre": "desc", "par_page": 9})["films"]
     return render_template("accueil.html", stats=stats, recents=recents)
 
 

@@ -1,18 +1,20 @@
 {% extends "base.html" %}
-{% from "_macros.html" import csrf with context %}
+{% from "_macros.html" import csrf, sur_titre with context %}
 {% block titre %}Genres{% endblock %}
 {% block contenu %}
-<h1>Genres</h1>
+<div class="titre-page">
+  <div>{{ sur_titre('Classement par univers', '장르') }}<h1>Genres <span class="compteur">{{ genres | length }}</span></h1></div>
+</div>
 {% if utilisateur %}
 <form method="post" class="recherche">
   {{ csrf() }}
-  <input name="nom" placeholder="Nouveau genre" aria-label="Nouveau genre" maxlength="50" required>
-  <button class="bouton">Ajouter</button>
+  <input class="form-control" name="nom" placeholder="Nouveau genre" aria-label="Nouveau genre" maxlength="50" required>
+  <button class="bouton">{{ icone('ajouter') }}Ajouter</button>
 </form>
 {% endif %}
 {% if genres %}
 <div class="defilement">
-<table>
+<table class="table">
   <thead><tr><th>Genre</th><th>Films</th>{% if est_admin %}<th></th>{% endif %}</tr></thead>
   <tbody>
   {% for g in genres %}

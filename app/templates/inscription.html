@@ -1,17 +1,21 @@
 {% extends "base.html" %}
-{% from "_macros.html" import champ, csrf with context %}
+{% from "_macros.html" import champ, csrf, sur_titre with context %}
 {% block titre %}Créer un compte{% endblock %}
 {% block contenu %}
-<h1>Créer un compte</h1>
-<form method="post" class="formulaire etroit">
-  {{ csrf() }}
-  {{ champ('nom', 'Nom affiché', saisie.nom, erreurs, requis=true, attrs='maxlength="100" autocomplete="name"') }}
-  {{ champ('email', 'Adresse e-mail', saisie.email, erreurs, type='email', requis=true, attrs='maxlength="255" autocomplete="username"') }}
-  {{ champ('mot_de_passe', 'Mot de passe (10 caractères au minimum)', '', erreurs, type='password', requis=true, attrs='minlength="10" maxlength="128" autocomplete="new-password"') }}
-  {{ champ('confirmation', 'Confirmer le mot de passe', '', erreurs, type='password', requis=true, attrs='maxlength="128" autocomplete="new-password"') }}
-  <div class="actions">
-    <button class="bouton">Créer mon compte</button>
-    <a href="{{ url_for('compte.connexion') }}">J'ai déjà un compte</a>
-  </div>
-</form>
+<section class="carte-auth panneau">
+  <span class="marque-logo" aria-hidden="true">{{ icone('lecture') }}</span>
+  {{ sur_titre('Bienvenue', '회원가입') }}
+  <h1>Créer un compte</h1>
+  <form method="post" class="formulaire">
+    {{ csrf() }}
+    {{ champ('nom', 'Nom affiché', saisie.nom, erreurs, requis=true, attrs='maxlength="100" autocomplete="name"') }}
+    {{ champ('email', 'Adresse e-mail', saisie.email, erreurs, type='email', requis=true, attrs='maxlength="255" autocomplete="username"') }}
+    {{ champ('mot_de_passe', 'Mot de passe (10 caractères au minimum)', '', erreurs, type='password', requis=true, attrs='minlength="10" maxlength="128" autocomplete="new-password"') }}
+    {{ champ('confirmation', 'Confirmer le mot de passe', '', erreurs, type='password', requis=true, attrs='maxlength="128" autocomplete="new-password"') }}
+    <div class="actions">
+      <button class="bouton">Créer mon compte</button>
+      <a class="lien-discret" href="{{ url_for('compte.connexion') }}">J'ai déjà un compte</a>
+    </div>
+  </form>
+</section>
 {% endblock %}

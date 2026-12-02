@@ -1,41 +1,49 @@
 {% extends "base.html" %}
-{% from "_macros.html" import carte, pages with context %}
+{% from "_macros.html" import carte, pages, sur_titre with context %}
 {% block titre %}Films{% endblock %}
 {% block contenu %}
 <div class="titre-page">
-  <h1>Films <span class="discret">({{ pagination.total }})</span></h1>
+  <div>
+    {{ sur_titre('Catalogue', '전체 영화') }}
+    <h1>Films <span class="compteur">{{ pagination.total }}</span></h1>
+  </div>
   {% if utilisateur %}
-    <a class="bouton secondaire" href="{{ url_for('catalogue.export') }}">Exporter (JSON)</a>
-    {% if est_admin %}<a class="bouton secondaire" href="{{ url_for('admin.importer') }}">Importer</a>{% endif %}
+  <div class="actions">
+    <a class="bouton secondaire" href="{{ url_for('catalogue.export') }}">{{ icone('telecharger') }}Exporter (JSON)</a>
+    {% if est_admin %}<a class="bouton secondaire" href="{{ url_for('admin.importer') }}">{{ icone('envoyer') }}Importer</a>{% endif %}
+  </div>
   {% endif %}
 </div>
-<form class="filtres" role="search">
-  <input type="search" name="q" value="{{ filtres.q }}" placeholder="Titre, réalisateur…" aria-label="Recherche">
-  <select name="genre" aria-label="Genre">
+<form class="filtres panneau" role="search">
+  <div class="filtres-recherche">
+    {{ icone('recherche', 'recherche-icone') }}
+    <input class="form-control" type="search" name="q" value="{{ filtres.q }}" placeholder="Titre, réalisateur…" aria-label="Recherche">
+  </div>
+  <select class="form-select" name="genre" aria-label="Genre">
     <option value="">Tous les genres</option>
     {% for g in genres %}<option {% if g.nom == filtres.genre %}selected{% endif %}>{{ g.nom }}</option>{% endfor %}
   </select>
-  <select name="support" aria-label="Support">
+  <select class="form-select" name="support" aria-label="Support">
     <option value="">Tous les supports</option>
     {% for cle, libelle in SUPPORTS.items() %}<option value="{{ cle }}" {% if cle == filtres.support %}selected{% endif %}>{{ libelle }}</option>{% endfor %}
   </select>
   {% if utilisateur %}
-  <select name="vu" aria-label="Vu ou à voir">
+  <select class="form-select" name="vu" aria-label="Vu ou à voir">
     <option value="">Vus et à voir</option>
     <option value="true" {% if filtres.vu == 'true' %}selected{% endif %}>Vus par moi</option>
     <option value="false" {% if filtres.vu == 'false' %}selected{% endif %}>À voir</option>
   </select>
-  <label class="case"><input type="checkbox" name="mes_ajouts" value="true" {% if filtres.mes_ajouts %}checked{% endif %}> Mes ajouts</label>
+  <label class="case"><input class="form-check-input" type="checkbox" name="mes_ajouts" value="true" {% if filtres.mes_ajouts %}checked{% endif %}> Mes ajouts</label>
   {% endif %}
-  <select name="tri" aria-label="Tri">
+  <select class="form-select" name="tri" aria-label="Tri">
     {% for cle, libelle in TRIS.items() %}<option value="{{ cle }}" {% if cle == filtres.tri %}selected{% endif %}>Tri : {{ libelle }}</option>{% endfor %}
   </select>
-  <select name="ordre" aria-label="Ordre">
+  <select class="form-select" name="ordre" aria-label="Ordre">
     <option value="asc">Croissant</option>
     <option value="desc" {% if filtres.ordre == 'desc' %}selected{% endif %}>Décroissant</option>
   </select>
   <button class="bouton">Filtrer</button>
-  <a href="{{ url_for('catalogue.films') }}">Réinitialiser</a>
+  <a class="lien-discret" href="{{ url_for('catalogue.films') }}">Réinitialiser</a>
 </form>
 
 {% if films %}

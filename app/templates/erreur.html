@@ -1,7 +1,11 @@
 {% extends "base.html" %}
+{% from "_macros.html" import sur_titre with context %}
 {% block titre %}Erreur {{ code }}{% endblock %}
 {% block contenu %}
-<h1>Erreur {{ code }}</h1>
-<p>{{ message }}</p>
-<p><a href="{{ url_for('catalogue.accueil') }}">Retour à l'accueil</a></p>
+<section class="carte-auth panneau">
+  {{ sur_titre('Oups', '오류') }}
+  <h1>Erreur {{ code }}</h1>
+  <p>{{ message }}</p>
+  <p><a class="bouton" href="{{ url_for('catalogue.accueil') }}">Retour à l'accueil</a></p>
+</section>
 {% endblock %}

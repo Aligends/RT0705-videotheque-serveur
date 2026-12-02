@@ -1,12 +1,13 @@
 {% extends "base.html" %}
-{% from "_macros.html" import csrf, pages with context %}
+{% from "_macros.html" import csrf, pages, sur_titre with context %}
 {% block titre %}Comptes{% endblock %}
 {% block contenu %}
-<h1>Comptes <span class="discret">({{ pagination.total }})</span></h1>
+{{ sur_titre('Administration', '회원 관리') }}
+<h1>Comptes <span class="compteur">{{ pagination.total }}</span></h1>
 <p class="discret">Un nouveau compte reste « en attente » tant qu'un administrateur ne l'a pas activé.
    Modifier un compte ferme ses sessions en cours.</p>
 <div class="defilement">
-<table>
+<table class="table">
   <thead><tr><th>Compte</th><th>Rôle</th><th>État</th><th>Dernière connexion</th><th></th></tr></thead>
   <tbody>
   {% for c in comptes %}

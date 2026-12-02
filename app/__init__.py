@@ -14,6 +14,7 @@ from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from . import admin, catalogue, compte, prets, securite, tp
+from .icones import icone
 from .api import ErreurApi
 
 LONGUEUR_MIN_CLE = 32
@@ -99,7 +100,7 @@ def create_app(config=None):
             "jeton_csrf": securite.jeton_csrf, "utilisateur": utilisateur,
             "est_admin": bool(utilisateur) and utilisateur.get("role") == "admin",
             "SUPPORTS": SUPPORTS, "TRIS": TRIS, "ACTIONS_JOURNAL": ACTIONS_JOURNAL,
-            "pages_tp": app.config["PAGES_TP"],
+            "pages_tp": app.config["PAGES_TP"], "icone": icone,
         }
 
     # --- filtres d'affichage -------------------------------------------

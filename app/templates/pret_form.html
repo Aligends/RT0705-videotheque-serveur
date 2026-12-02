@@ -1,9 +1,10 @@
 {% extends "base.html" %}
-{% from "_macros.html" import champ, csrf with context %}
+{% from "_macros.html" import champ, csrf, sur_titre with context %}
 {% block titre %}Prêter {{ film.titre }}{% endblock %}
 {% block contenu %}
+{{ sur_titre('Nouveau prêt', '대여하기') }}
 <h1>Prêter « {{ film.titre }} »</h1>
-<form method="post" class="formulaire">
+<form method="post" class="formulaire panneau">
   {{ csrf() }}
   {{ champ('emprunteur', 'Emprunteur', pret.emprunteur, erreurs, requis=true, attrs='maxlength="100"') }}
   <div class="ligne">
@@ -12,8 +13,8 @@
   </div>
   {{ champ('commentaire', 'Commentaire', pret.commentaire, erreurs, attrs='maxlength="500"') }}
   <div class="actions">
-    <button class="bouton">Enregistrer le prêt</button>
-    <a href="{{ url_for('catalogue.film', film_id=film.id) }}">Annuler</a>
+    <button class="bouton">{{ icone('preter') }}Enregistrer le prêt</button>
+    <a class="lien-discret" href="{{ url_for('catalogue.film', film_id=film.id) }}">Annuler</a>
   </div>
 </form>
 {% endblock %}

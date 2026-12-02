@@ -1,11 +1,12 @@
 {% extends "base.html" %}
-{% from "_macros.html" import pages with context %}
+{% from "_macros.html" import pages, sur_titre with context %}
 {% block titre %}Journal d'audit{% endblock %}
 {% block contenu %}
-<h1>Journal d'audit <span class="discret">({{ pagination.total }})</span></h1>
+{{ sur_titre('Administration', '활동 기록') }}
+<h1>Journal d'audit <span class="compteur">{{ pagination.total }}</span></h1>
 <p class="discret">Chaque opération sensible est enregistrée. Le journal ne peut être ni modifié ni effacé depuis l'application.</p>
-<form class="filtres">
-  <select name="action" aria-label="Type d'action">
+<form class="filtres panneau">
+  <select class="form-select" name="action" aria-label="Type d'action">
     <option value="">Toutes les actions</option>
     {% for code in actions %}<option value="{{ code }}" {% if code == action %}selected{% endif %}>{{ ACTIONS_JOURNAL.get(code, code) }}</option>{% endfor %}
   </select>
@@ -13,7 +14,7 @@
 </form>
 {% if entrees %}
 <div class="defilement">
-<table>
+<table class="table">
   <thead><tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Objet</th><th>Détails</th></tr></thead>
   <tbody>
   {% for e in entrees %}

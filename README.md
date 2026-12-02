@@ -55,6 +55,27 @@ mais c'est l'API qui vérifie réellement les droits à chaque appel.
 | Import | fichier lu en mémoire, 512 Ko au plus, jamais écrit sur disque |
 | Conteneur | gunicorn, utilisateur non root, système de fichiers en lecture seule, débogueur réservé au mode développement |
 
+## Thème
+
+Thème sombre d'inspiration coréenne (« K-design ») : fond nuit, dégradé néon
+rose-violet-cyan, panneaux en verre dépoli, grandes affiches et classement à
+gros chiffres. Bootstrap fournit la grille, la remise à zéro et les contrôles de
+formulaire ; `app/static/style.css` donne au site son identité.
+
+Toutes les ressources sont servies par le site lui-même, sans réseau de
+diffusion externe : la politique de sécurité du contenu reste `default-src 'self'`.
+Elles viennent des paquets npm officiels, dont l'empreinte SHA-512 a été comparée
+à celle publiée par le registre.
+
+| Ressource | Version | Licence | Ce qui est copié |
+|---|---|---|---|
+| Bootstrap | 5.3.9 | MIT | `bootstrap.min.css` seul, sans JavaScript |
+| Bootstrap Icons | 1.13.2 | MIT | 18 icônes, insérées en SVG par `app/icones.py`, et 5 images de `static/img` |
+| Pretendard | 1.3.9 | OFL 1.1 | 18 des 92 fragments officiels de la police, non modifiés |
+
+Les petits titres en coréen sont décoratifs : ils sont masqués aux lecteurs
+d'écran, le libellé français porte le sens.
+
 ## Pages de test du TP
 
 Le sujet demande de tester le conteneur Flask avec trois pages. Elles sont
@@ -89,7 +110,9 @@ python -m pytest
 | `app/catalogue.py` | accueil, films, avis, genres, export |
 | `app/prets.py`, `compte.py`, `admin.py` | prêts, compte, administration |
 | `app/tp.py`, `app/donnees/` | pages de test du TP et leur fichier JSON |
-| `app/templates/`, `app/static/` | gabarits Jinja, feuille de style, script |
+| `app/templates/`, `app/static/` | gabarits Jinja, feuille de style du thème, script, images |
+| `app/static/vendor/` | Bootstrap, Pretendard et leurs licences |
+| `app/icones.py` | icônes Bootstrap Icons insérées dans les pages |
 | `Dockerfile`, `gunicorn.conf.py` | image du site |
 | `tests/` | tests automatiques |
 
