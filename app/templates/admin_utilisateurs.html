@@ -7,18 +7,18 @@
 <p class="discret">Un nouveau compte reste « en attente » tant qu'un administrateur ne l'a pas activé.
    Modifier un compte ferme ses sessions en cours.</p>
 <div class="defilement">
-<table class="table">
-  <thead><tr><th>Compte</th><th>Rôle</th><th>État</th><th>Dernière connexion</th><th></th></tr></thead>
+<table class="table table-cartes">
+  <thead><tr><th>Compte</th><th>Rôle</th><th>État</th><th>Dernière connexion</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
   <tbody>
   {% for c in comptes %}
     <tr>
-      <td>{{ c.nom }}<br><small class="discret">{{ c.email }} · inscrit le {{ c.date_creation | datefr }}</small></td>
-      <td>{{ 'Administrateur' if c.role == 'admin' else 'Membre' }}</td>
-      <td>{% if c.actif %}<span class="badge vu">Actif</span>
+      <td class="titre-carte">{{ c.nom }}<br><small class="discret">{{ c.email }} · inscrit le {{ c.date_creation | datefr }}</small></td>
+      <td data-label="Rôle">{{ 'Administrateur' if c.role == 'admin' else 'Membre' }}</td>
+      <td data-label="État">{% if c.actif %}<span class="badge vu">Actif</span>
           {% elif c.derniere_connexion %}<span class="badge prete">Désactivé</span>
           {% else %}<span class="badge numerique">En attente</span>{% endif %}</td>
-      <td class="fixe">{{ c.derniere_connexion | dateheure }}</td>
-      <td>
+      <td class="fixe" data-label="Dernière connexion">{{ c.derniere_connexion | dateheure }}</td>
+      <td class="actions-carte">
         {% if c.id == utilisateur.id %}
           <span class="discret">Votre compte</span>
         {% else %}

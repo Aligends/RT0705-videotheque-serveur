@@ -14,17 +14,17 @@
 </form>
 {% if entrees %}
 <div class="defilement">
-<table class="table">
+<table class="table table-cartes">
   <thead><tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Objet</th><th>Détails</th></tr></thead>
   <tbody>
   {% for e in entrees %}
     <tr>
-      <td class="fixe">{{ e.date_action | dateheure }}</td>
-      <td>{{ e.utilisateur_nom or '—' }}</td>
-      <td>{% if e.action == 'connexion_echec' %}<span class="badge prete">{{ ACTIONS_JOURNAL[e.action] }}</span>
+      <td class="fixe titre-carte">{{ e.date_action | dateheure }}</td>
+      <td data-label="Utilisateur">{{ e.utilisateur_nom or '—' }}</td>
+      <td data-label="Action">{% if e.action == 'connexion_echec' %}<span class="badge prete">{{ ACTIONS_JOURNAL[e.action] }}</span>
           {% else %}{{ ACTIONS_JOURNAL.get(e.action, e.action) }}{% endif %}</td>
-      <td>{{ e.cible or '' }}</td>
-      <td>{{ e.details or '' }}</td>
+      <td data-label="Objet">{{ e.cible or '' }}</td>
+      <td data-label="Détails">{{ e.details or '' }}</td>
     </tr>
   {% endfor %}
   </tbody>

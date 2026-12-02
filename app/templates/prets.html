@@ -14,17 +14,17 @@
 </div>
 {% if prets %}
 <div class="defilement">
-<table class="table">
-  <thead><tr><th>Film</th><th>Emprunteur</th><th>Prêté le</th><th>Retour prévu</th><th>Rendu le</th><th></th></tr></thead>
+<table class="table table-cartes">
+  <thead><tr><th>Film</th><th>Emprunteur</th><th>Prêté le</th><th>Retour prévu</th><th>Rendu le</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
   <tbody>
   {% for pret in prets %}
     <tr>
-      <td><a href="{{ url_for('catalogue.film', film_id=pret.film_id) }}">{{ pret.film_titre }}</a></td>
-      <td>{{ pret.emprunteur }}</td>
-      <td>{{ pret.date_pret | datefr }}</td>
-      <td>{{ pret.date_retour_prevue | datefr }}{% if pret.en_retard %} <span class="badge prete">En retard</span>{% endif %}</td>
-      <td>{{ pret.date_retour | datefr if pret.date_retour else 'En cours' }}</td>
-      <td>
+      <td class="titre-carte"><a href="{{ url_for('catalogue.film', film_id=pret.film_id) }}">{{ pret.film_titre }}</a></td>
+      <td data-label="Emprunteur">{{ pret.emprunteur }}</td>
+      <td data-label="Prêté le">{{ pret.date_pret | datefr }}</td>
+      <td data-label="Retour prévu">{{ pret.date_retour_prevue | datefr }}{% if pret.en_retard %} <span class="badge prete">En retard</span>{% endif %}</td>
+      <td data-label="Rendu le">{{ pret.date_retour | datefr if pret.date_retour else 'En cours' }}</td>
+      <td class="actions-carte">
         {% if pret.en_cours %}
         <form method="post" action="{{ url_for('prets.retour', pret_id=pret.id) }}">
           {{ csrf() }}

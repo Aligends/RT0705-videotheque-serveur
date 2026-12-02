@@ -12,12 +12,12 @@
 {% endmacro %}
 
 {# Affiche d'une vignette : tramée au repos, en couleur au survol (ou toujours sur écran tactile). #}
+{# L'initiale du titre reste dessous : visible tant que l'image charge, ou si elle manque. #}
 {% macro affiche(film) %}
+<span class="affiche-vide" aria-hidden="true">{{ film.titre[0] }}</span>
 {% if film.affiche_url %}
   {{ trame(film.affiche_url) }}
   <img class="affiche-couleur" src="{{ film.affiche_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
-{% else %}
-  <span class="affiche-vide" aria-hidden="true">{{ film.titre[0] }}</span>
 {% endif %}
 {% endmacro %}
 

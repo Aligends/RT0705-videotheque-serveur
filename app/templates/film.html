@@ -6,24 +6,23 @@
   {% if film.affiche_url %}{{ trame(film.affiche_url, 'fiche-fond') }}{% endif %}
   <div class="container fiche-grille">
     <div class="fiche-affiche">
+      <div class="affiche affiche-vide" aria-hidden="true">{{ film.titre[0] }}</div>
       {% if film.affiche_url %}
-        <img class="affiche" src="{{ film.affiche_url }}" alt="Affiche de {{ film.titre }}" referrerpolicy="no-referrer">
-      {% else %}
-        <div class="affiche affiche-vide" aria-hidden="true">{{ film.titre[0] }}</div>
+        <img class="affiche affiche-image" src="{{ film.affiche_url }}" alt="Affiche de {{ film.titre }}" referrerpolicy="no-referrer">
       {% endif %}
       {{ icone('etincelle', 'fiche-etoile') }}
     </div>
     <div class="fiche-texte">
       {{ sur_titre('Fiche du film', '영화 정보') }}
-      <h1>{{ film.titre }}</h1>
+      <h1{% if film.titre | length > 36 %} class="long"{% endif %}>{{ film.titre }}</h1>
       {% if film.titre_original %}<p class="titre-original">{{ film.titre_original }}</p>{% endif %}
-      <p class="fiche-meta">
+      <p class="fiche-meta"><span class="meta-liste">
         {% if film.annee %}<span>{{ film.annee }}</span>{% endif %}
         {% if film.realisateur %}<span>{{ film.realisateur }}</span>{% endif %}
         {% if film.duree_min %}<span>{{ film.duree_min | duree }}</span>{% endif %}
         {% if film.note_moyenne is not none %}<span class="fiche-note">{{ icone('etoile') }}{{ film.note_moyenne | note }} / 10
           <span class="discret">({{ film.nb_notes }} note{{ 's' if film.nb_notes > 1 }})</span></span>{% endif %}
-      </p>
+      </span></p>
       <p class="etiquettes">
         {% for genre in film.genres %}<a class="badge" href="{{ url_for('catalogue.films', genre=genre) }}">{{ genre }}</a>{% endfor %}
         {% if film.support == 'physique' %}
@@ -137,16 +136,16 @@
     <div>{{ sur_titre('Prêts', '대여 기록') }}<h2>Historique des prêts</h2></div>
   </div>
   <div class="defilement">
-  <table class="table">
-    <thead><tr><th>Emprunteur</th><th>Prêté le</th><th>Retour prévu</th><th>Rendu le</th><th></th></tr></thead>
+  <table class="table table-cartes">
+    <thead><tr><th>Emprunteur</th><th>Prêté le</th><th>Retour prévu</th><th>Rendu le</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
     <tbody>
     {% for pret in prets %}
       <tr>
-        <td>{{ pret.emprunteur }}{% if pret.commentaire %}<br><small class="discret">{{ pret.commentaire }}</small>{% endif %}</td>
-        <td>{{ pret.date_pret | datefr }}</td>
-        <td>{{ pret.date_retour_prevue | datefr }}{% if pret.en_retard %} <span class="badge prete">En retard</span>{% endif %}</td>
-        <td>{{ pret.date_retour | datefr if pret.date_retour else 'En cours' }}</td>
-        <td>
+        <td class="titre-carte">{{ pret.emprunteur }}{% if pret.commentaire %}<br><small class="discret">{{ pret.commentaire }}</small>{% endif %}</td>
+        <td data-label="Prêté le">{{ pret.date_pret | datefr }}</td>
+        <td data-label="Retour prévu">{{ pret.date_retour_prevue | datefr }}{% if pret.en_retard %} <span class="badge prete">En retard</span>{% endif %}</td>
+        <td data-label="Rendu le">{{ pret.date_retour | datefr if pret.date_retour else 'En cours' }}</td>
+        <td class="actions-carte">
           {% if pret.en_cours %}
           <form method="post" action="{{ url_for('prets.retour', pret_id=pret.id) }}">
             {{ csrf() }}

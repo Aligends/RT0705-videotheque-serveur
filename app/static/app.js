@@ -37,3 +37,33 @@ if (window.location.hash === "#recherche") {
     recherche.focus();
   }
 }
+
+// Affiches : la trame apparaît en fondu une fois son image chargée. Une image qui
+// ne se charge pas est retirée : la vignette garde l'initiale du titre, jamais un
+// cadre noir ni l'icône d'une image cassée.
+document.querySelectorAll(".trame img").forEach(function (img) {
+  var trame = img.closest(".trame");
+  if (img.complete) {
+    if (!img.naturalWidth) {
+      trame.classList.add("en-erreur");
+    }
+    return;
+  }
+  trame.classList.add("en-attente");
+  img.addEventListener("load", function () {
+    trame.classList.remove("en-attente");
+  });
+  img.addEventListener("error", function () {
+    trame.classList.add("en-erreur");
+  });
+});
+document.querySelectorAll(".affiche-couleur, .affiche-image, .vedette-affiche img").forEach(function (img) {
+  function retirer() {
+    (img.closest(".vedette-affiche") || img).classList.add("en-erreur");
+  }
+  if (img.complete && !img.naturalWidth) {
+    retirer();
+  } else {
+    img.addEventListener("error", retirer);
+  }
+});

@@ -10,13 +10,13 @@
       <h1 class="vedette-marque">Ma vidéothèque <span lang="ko" aria-hidden="true">나의 영화관</span></h1>
       {% if film %}
         <p class="vedette-etiquette">( Film du jour )</p>
-        <h2 class="vedette-titre" id="vedette-titre">{{ film.titre }}</h2>
-        <p class="vedette-meta">
+        <h2 class="vedette-titre{{ ' long' if film.titre | length > 28 }}" id="vedette-titre">{{ film.titre }}</h2>
+        <p class="vedette-meta"><span class="meta-liste">
           {% if film.annee %}<span>{{ film.annee }}</span>{% endif %}
           {% if film.realisateur %}<span>{{ film.realisateur }}</span>{% endif %}
           {% if film.duree_min %}<span>{{ film.duree_min | duree }}</span>{% endif %}
           {% if film.note_moyenne is not none %}<span class="vedette-note">{{ icone('etoile') }}{{ film.note_moyenne | note }}</span>{% endif %}
-        </p>
+        </span></p>
         {% if film.synopsis %}<p class="vedette-synopsis">{{ film.synopsis }}</p>{% endif %}
         <div class="actions">
           <a class="bouton" href="{{ url_for('catalogue.film', film_id=film.id) }}">{{ icone('lecture') }}Voir la fiche</a>

@@ -36,14 +36,14 @@
       <div class="entete-compte">
         <a class="entete-recherche" href="{{ url_for('catalogue.films') }}#recherche" title="Rechercher (touche /)">{{ icone('recherche') }}<span class="visually-hidden">Rechercher un film</span></a>
         {% if utilisateur %}
-          <a class="bouton petit" href="{{ url_for('catalogue.film_nouveau') }}">{{ icone('ajouter') }}<span class="libelle-bouton">Ajouter un film</span></a>
+          <a class="bouton petit bouton-ajouter" href="{{ url_for('catalogue.film_nouveau') }}">{{ icone('ajouter') }}<span class="libelle-bouton">Ajouter un film</span></a>
           <a class="profil" href="{{ url_for('compte.mon_compte') }}">
             <span class="avatar" aria-hidden="true">{{ utilisateur.nom[:1] | upper }}</span>
             <span class="profil-nom">{{ utilisateur.nom }}</span>
           </a>
           <form method="post" action="{{ url_for('compte.deconnexion') }}">
             <input type="hidden" name="csrf" value="{{ jeton_csrf() }}">
-            <button class="lien">Déconnexion</button>
+            <button class="lien bouton-sortie" title="Déconnexion">{{ icone('sortie') }}<span class="libelle-sortie">Déconnexion</span></button>
           </form>
         {% else %}
           <a class="lien-nav{{ ' actif' if page == 'compte.connexion' }}" href="{{ url_for('compte.connexion') }}"{% if page == 'compte.connexion' %} aria-current="page"{% endif %}>Connexion</a>
