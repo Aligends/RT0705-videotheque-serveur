@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, sur_titre with context %}
+{% block titre %}Genres{% endblock %}
+{% block contenu %}
+<div class="titre-page">
+  <div>{{ sur_titre('Classement par univers', '장르') }}<h1>Genres <span class="compteur">{{ genres | length }}</span></h1></div>
+</div>
+{% if utilisateur %}
+<form method="post" class="recherche">
+  {{ csrf() }}
+  <input class="form-control" name="nom" placeholder="Nouveau genre" aria-label="Nouveau genre" maxlength="50" required>
+  <button class="bouton">{{ icone('ajouter') }}Ajouter</button>
+</form>
+{% endif %}
+{% if genres %}
+<div class="defilement">
+{% set plus_grand = genres | map(attribute='nb_films') | max %}
+<table class="table table-genres">
+  <thead><tr><th>Genre</th><th>Films</th><th><span class="visually-hidden">Part du catalogue</span></th>{% if est_admin %}<th><span class="visually-hidden">Actions</span></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for g in genres %}
+    <tr>
+      <td><a href="{{ url_for('catalogue.films', genre=g.nom) }}">{{ g.nom }}</a></td>
+      <td class="nombre">{{ g.nb_films }}</td>
+      <td class="barre"><meter min="0" max="{{ plus_grand or 1 }}" value="{{ g.nb_films }}">{{ g.nb_films }}</meter></td>
+      {% if est_admin %}
+      <td>
+        <form method="post" action="{{ url_for('catalogue.genre_supprimer', genre_id=g.id) }}"
+              data-confirmer="Supprimer le genre « {{ g.nom }} » ? Les films sont conservés.">
+          {{ csrf() }}
+          <button class="bouton danger petit">Supprimer</button>
+        </form>
+      </td>
+      {% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+  <p class="discret">Aucun genre pour l'instant.</p>
+{% endif %}
+{% endblock %}

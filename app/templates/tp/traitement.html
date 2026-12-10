@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titre %}TP – traitement{% endblock %}
+{% block contenu %}
+<h1>Traitement du formulaire</h1>
+{% if erreurs %}
+<div class="message erreur" role="alert">
+  <ul>{% for e in erreurs %}<li>{{ e }}</li>{% endfor %}</ul>
+</div>
+{% else %}
+<p class="message succes">Formulaire valide.</p>
+{% endif %}
+<dl>
+  <dt>Titre reçu</dt><dd>{{ titre or '—' }}</dd>
+  <dt>Année reçue</dt><dd>{{ annee or '—' }}</dd>
+  <dt>Support reçu</dt><dd>{{ support or '—' }}</dd>
+  {% if age is not none %}<dt>Âge du film</dt><dd>{{ age }} an{{ 's' if age > 1 }} (calculé en Python)</dd>{% endif %}
+</dl>
+<p><a href="{{ url_for('tp.formulaire') }}">Revenir au formulaire</a></p>
+{% endblock %}

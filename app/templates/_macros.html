@@ -1,0 +1,63 @@
+{% macro csrf() %}<input type="hidden" name="csrf" value="{{ jeton_csrf() }}">{% endmacro %}
+
+{# Petit titre au-dessus d'un intitulé : libellé en français et rappel décoratif en coréen. #}
+{% macro sur_titre(texte, coreen='') %}
+<p class="sur-titre">{{ icone('etincelle') }}<span>{{ texte }}</span>{% if coreen %}<span class="sur-titre-ko" lang="ko" aria-hidden="true">{{ coreen }}</span>{% endif %}</p>
+{% endmacro %}
+
+{# Image tramée (« halftone ») : l'image est redessinée en points dont la taille suit
+   la luminosité. L'effet est entièrement en CSS (voir .trame dans style.css). #}
+{% macro trame(url, classe='') %}
+<span class="trame {{ classe }}" aria-hidden="true"><span class="trame-points"><img src="{{ url }}" alt="" loading="lazy" referrerpolicy="no-referrer"></span></span>
+{% endmacro %}
+
+{# Affiche d'une vignette, en couleur. L'initiale du titre reste dessous : visible
+   tant que l'image charge, ou si elle manque. #}
+{% macro affiche(film) %}
+<span class="affiche-vide" aria-hidden="true">{{ film.titre[0] }}</span>
+{% if film.affiche_url %}
+  <img class="affiche-couleur" src="{{ film.affiche_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+{% endif %}
+{% endmacro %}
+
+{% macro carte(film) %}
+<a class="carte" href="{{ url_for('catalogue.film', film_id=film.id) }}">
+  <span class="carte-affiche">
+    {{ affiche(film) }}
+    {% if film.note_moyenne is not none %}<span class="pastille note" title="Note moyenne sur 10">{{ icone('etoile') }}{{ film.note_moyenne | note }}</span>{% endif %}
+    {% if not film.disponible %}<span class="pastille prete">Prêté</span>{% endif %}
+    {% if film.mon_avis %}<span class="pastille vu">{{ icone('coche') }}Vu</span>{% endif %}
+  </span>
+  <span class="carte-texte">
+    <strong>{{ film.titre }}</strong>
+    <span class="discret">{{ film.annee or '—' }}{% if film.realisateur %} · {{ film.realisateur }}{% endif %}</span>
+  </span>
+</a>
+{% endmacro %}
+
+{# Lien vers un site externe : https uniquement, ouvert dans un nouvel onglet. #}
+{% macro lien_externe(url, libelle, classe='bouton secondaire', icone_avant='') %}
+{% if url is lien_sur %}
+<a class="{{ classe }}" href="{{ url }}" target="_blank" rel="noopener noreferrer external">{% if icone_avant %}{{ icone(icone_avant) }}{% endif %}{{ libelle }}{{ icone('externe') }}<span class="visually-hidden"> (nouvel onglet, {{ url | domaine }})</span></a>
+{% endif %}
+{% endmacro %}
+
+{% macro champ(nom, libelle, valeur, erreurs, type='text', requis=false, attrs='', aide='') %}
+<label class="champ">
+  <span>{{ libelle }}{% if requis %} *{% endif %}</span>
+  <input class="form-control" type="{{ type }}" name="{{ nom }}" value="{{ valeur if valeur is not none else '' }}"
+         {% if requis %}required{% endif %} {{ attrs|safe }}>
+  {% if aide %}<small class="aide">{{ aide }}</small>{% endif %}
+  {% if erreurs.get(nom) %}<small class="erreur-champ">{{ erreurs[nom] }}</small>{% endif %}
+</label>
+{% endmacro %}
+
+{% macro pages(pagination, endpoint, args={}) %}
+{% if pagination.pages > 1 %}
+<nav class="pagination" aria-label="Pagination">
+  {% if pagination.page > 1 %}<a class="bouton secondaire petit" href="{{ url_for(endpoint, page=pagination.page - 1, **args) }}">{{ icone('precedent') }}Précédente</a>{% endif %}
+  <span class="pagination-position">Page {{ pagination.page }} / {{ pagination.pages }}</span>
+  {% if pagination.page < pagination.pages %}<a class="bouton secondaire petit" href="{{ url_for(endpoint, page=pagination.page + 1, **args) }}">Suivante{{ icone('suivant') }}</a>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}

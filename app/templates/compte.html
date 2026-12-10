@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_macros.html" import champ, csrf, sur_titre with context %}
+{% block titre %}Mon compte{% endblock %}
+{% block contenu %}
+{{ sur_titre('Profil', '내 계정') }}
+<h1>Mon compte</h1>
+<dl>
+  <dt>Adresse e-mail</dt><dd>{{ profil.email }}</dd>
+  <dt>Rôle</dt><dd>{{ 'Administrateur' if profil.role == 'admin' else 'Membre' }}</dd>
+  <dt>Compte créé le</dt><dd>{{ profil.date_creation | datefr }}</dd>
+  <dt>Dernière connexion</dt><dd>{{ profil.derniere_connexion | dateheure }}</dd>
+</dl>
+
+<div class="panneaux">
+  <section class="panneau">
+    <h2>Nom affiché</h2>
+    <form method="post" action="{{ url_for('compte.changer_nom') }}" class="formulaire">
+      {{ csrf() }}
+      {{ champ('nom', 'Nom', profil.nom, erreurs, requis=true, attrs='maxlength="100" autocomplete="name"') }}
+      <div class="actions"><button class="bouton">Enregistrer</button></div>
+    </form>
+  </section>
+
+  <section class="panneau">
+    <h2>Mot de passe</h2>
+    <form method="post" action="{{ url_for('compte.changer_mot_de_passe') }}" class="formulaire">
+      {{ csrf() }}
+      {{ champ('ancien', 'Mot de passe actuel', '', erreurs, type='password', requis=true, attrs='maxlength="128" autocomplete="current-password"') }}
+      {{ champ('nouveau', 'Nouveau mot de passe (10 caractères au minimum)', '', erreurs, type='password', requis=true, attrs='minlength="10" maxlength="128" autocomplete="new-password"') }}
+      {{ champ('confirmation', 'Confirmer le nouveau mot de passe', '', erreurs, type='password', requis=true, attrs='maxlength="128" autocomplete="new-password"') }}
+      <p class="discret">Changer de mot de passe ferme vos sessions ouvertes sur d'autres appareils.</p>
+      <div class="actions"><button class="bouton">{{ icone('cadenas') }}Changer le mot de passe</button></div>
+    </form>
+  </section>
+</div>
+{% endblock %}

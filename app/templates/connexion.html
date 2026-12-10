@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, sur_titre with context %}
+{% block titre %}Connexion{% endblock %}
+{% block contenu %}
+<section class="carte-auth panneau">
+  {{ icone('etincelle', 'auth-etoile') }}
+  {{ sur_titre('Bon retour', '로그인') }}
+  <h1>Connexion</h1>
+  <form method="post" class="formulaire">
+    {{ csrf() }}
+    {% if suite %}<input type="hidden" name="suite" value="{{ suite }}">{% endif %}
+    <label class="champ"><span>Adresse e-mail</span>
+      <input class="form-control" type="email" name="email" value="{{ email }}" autocomplete="username" maxlength="255" required autofocus></label>
+    <label class="champ"><span>Mot de passe</span>
+      <input class="form-control" type="password" name="mot_de_passe" autocomplete="current-password" maxlength="128" required></label>
+    <div class="actions">
+      <button class="bouton">Se connecter</button>
+      <a class="lien-discret" href="{{ url_for('compte.inscription') }}">Créer un compte</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

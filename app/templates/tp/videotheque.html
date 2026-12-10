@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titre %}TP – fichier JSON{% endblock %}
+{% block contenu %}
+<h1>Vidéothèque lue dans un fichier JSON</h1>
+<p class="discret">Ce gabarit parcourt le fichier <code>app/donnees/videotheque.json</code>
+   ({{ films | length }} films{% if exporte_le %}, exporté le {{ exporte_le | datefr }}{% endif %}).
+   Le site réel, lui, obtient ses données de l'API.</p>
+<div class="defilement">
+<table class="table">
+  <thead><tr><th>Titre</th><th>Année</th><th>Réalisateur</th><th>Durée</th><th>Support</th><th>Genres</th></tr></thead>
+  <tbody>
+  {% for film in films | sort(attribute='titre') %}
+    <tr>
+      <td>{{ film.titre }}</td>
+      <td>{{ film.annee or '—' }}</td>
+      <td>{{ film.realisateur or '—' }}</td>
+      <td>{{ film.duree_min | duree }}</td>
+      <td><span class="badge {{ film.support }}">{{ SUPPORTS[film.support] }}</span></td>
+      <td>{{ film.genres | join(', ') }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

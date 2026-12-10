@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0b0c">
+  <title>{% block titre %}Accueil{% endblock %} · Vidéothèque</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/pretendard/pretendard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  {% set page = request.endpoint or '' %}
+  <header class="entete">
+    <nav class="container entete-barre" aria-label="Navigation principale">
+      <a class="marque" href="{{ url_for('catalogue.accueil') }}">
+        {{ icone('etincelle', 'marque-logo') }}
+        <span class="marque-nom">Vidéothèque</span>
+        <span class="marque-ko" lang="ko" aria-hidden="true">나의 영화관</span>
+      </a>
+      <div class="entete-liens">
+        <a class="lien-nav{{ ' actif' if page in ('catalogue.films', 'catalogue.film') }}" href="{{ url_for('catalogue.films') }}"{% if page == 'catalogue.films' %} aria-current="page"{% endif %}>Films</a>
+        <a class="lien-nav{{ ' actif' if page == 'catalogue.genres' }}" href="{{ url_for('catalogue.genres') }}"{% if page == 'catalogue.genres' %} aria-current="page"{% endif %}>Genres</a>
+        {% if utilisateur %}
+          <a class="lien-nav{{ ' actif' if page.startswith('prets.') }}" href="{{ url_for('prets.liste') }}"{% if page == 'prets.liste' %} aria-current="page"{% endif %}>Prêts</a>
+        {% endif %}
+        {% if est_admin %}
+          <a class="lien-nav{{ ' actif' if page == 'admin.utilisateurs' }}" href="{{ url_for('admin.utilisateurs') }}"{% if page == 'admin.utilisateurs' %} aria-current="page"{% endif %}>Comptes</a>
+          <a class="lien-nav{{ ' actif' if page == 'admin.journal' }}" href="{{ url_for('admin.journal') }}"{% if page == 'admin.journal' %} aria-current="page"{% endif %}>Journal</a>
+        {% endif %}
+      </div>
+      <div class="entete-compte">
+        <a class="entete-recherche" href="{{ url_for('catalogue.films') }}#recherche" title="Rechercher (touche /)">{{ icone('recherche') }}<span class="visually-hidden">Rechercher un film</span></a>
+        {% if utilisateur %}
+          <a class="bouton petit bouton-ajouter" href="{{ url_for('catalogue.film_nouveau') }}">{{ icone('ajouter') }}<span class="libelle-bouton">Ajouter un film</span></a>
+          <a class="profil" href="{{ url_for('compte.mon_compte') }}">
+            <span class="avatar" aria-hidden="true">{{ utilisateur.nom[:1] | upper }}</span>
+            <span class="profil-nom">{{ utilisateur.nom }}</span>
+          </a>
+          <form method="post" action="{{ url_for('compte.deconnexion') }}">
+            <input type="hidden" name="csrf" value="{{ jeton_csrf() }}">
+            <button class="lien bouton-sortie" title="Déconnexion">{{ icone('sortie') }}<span class="libelle-sortie">Déconnexion</span></button>
+          </form>
+        {% else %}
+          <a class="lien-nav{{ ' actif' if page == 'compte.connexion' }}" href="{{ url_for('compte.connexion') }}"{% if page == 'compte.connexion' %} aria-current="page"{% endif %}>Connexion</a>
+          <a class="bouton petit entete-inscription" href="{{ url_for('compte.inscription') }}">Créer un compte</a>
+        {% endif %}
+      </div>
+    </nav>
+  </header>
+  <main class="container" id="contenu">
+    {% for categorie, message in get_flashed_messages(with_categories=true) %}
+      <p class="message {{ categorie }}" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block contenu %}{% endblock %}
+  </main>
+  <footer class="pied">
+    <div class="container pied-contenu">
+      <p class="pied-marque">{{ icone('etincelle') }}<span class="marque-nom">Vidéothèque</span>
+        <span class="discret">Projet RT0705 — site web → API REST (JSON) → MongoDB (BSON)</span>
+        {% if pages_tp %} · <a href="{{ url_for('tp.simple') }}">Pages de test du TP</a>{% endif %}</p>
+      <p class="discret">Bootstrap 5.3 et Bootstrap Icons (MIT) · police Pretendard (OFL) · affiches, articles et
+        bandes-annonces : liens vers Wikipédia, YouTube et Wikimedia Commons, propriété de leurs ayants droit</p>
+    </div>
+  </footer>
+</body>
+</html>

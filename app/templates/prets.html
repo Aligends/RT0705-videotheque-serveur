@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, pages, sur_titre with context %}
+{% block titre %}Prêts{% endblock %}
+{% block contenu %}
+<div class="titre-page">
+  <div>
+    {{ sur_titre('Prêts', '대여 현황') }}
+    <h1>{{ 'Prêts en cours' if en_cours else 'Tous les prêts' }} <span class="compteur">{{ pagination.total }}</span></h1>
+  </div>
+  <div class="actions">
+    {% if en_cours %}<a class="bouton secondaire" href="{{ url_for('prets.liste', tous=1) }}">Voir tout l'historique</a>
+    {% else %}<a class="bouton secondaire" href="{{ url_for('prets.liste') }}">Voir seulement les prêts en cours</a>{% endif %}
+  </div>
+</div>
+{% if prets %}
+<div class="defilement">
+<table class="table table-cartes">
+  <thead><tr><th>Film</th><th>Emprunteur</th><th>Prêté le</th><th>Retour prévu</th><th>Rendu le</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+  <tbody>
+  {% for pret in prets %}
+    <tr>
+      <td class="titre-carte"><a href="{{ url_for('catalogue.film', film_id=pret.film_id) }}">{{ pret.film_titre }}</a></td>
+      <td data-label="Emprunteur">{{ pret.emprunteur }}</td>
+      <td data-label="Prêté le">{{ pret.date_pret | datefr }}</td>
+      <td data-label="Retour prévu">{{ pret.date_retour_prevue | datefr }}{% if pret.en_retard %} <span class="badge prete">En retard</span>{% endif %}</td>
+      <td data-label="Rendu le">{{ pret.date_retour | datefr if pret.date_retour else 'En cours' }}</td>
+      <td class="actions-carte">
+        {% if pret.en_cours %}
+        <form method="post" action="{{ url_for('prets.retour', pret_id=pret.id) }}">
+          {{ csrf() }}
+          <button class="bouton secondaire petit">Enregistrer le retour</button>
+        </form>
+        {% elif est_admin %}
+        <form method="post" action="{{ url_for('prets.supprimer', pret_id=pret.id) }}"
+              data-confirmer="Retirer ce prêt de l'historique ?">
+          {{ csrf() }}
+          <button class="bouton danger petit">Supprimer</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{{ pages(pagination, 'prets.liste', {} if en_cours else {'tous': 1}) }}
+{% else %}
+  <p class="discret">Aucun prêt{{ ' en cours' if en_cours }}.</p>
+{% endif %}
+{% endblock %}

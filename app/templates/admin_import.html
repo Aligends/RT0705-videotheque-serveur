@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, sur_titre with context %}
+{% block titre %}Importer des films{% endblock %}
+{% block contenu %}
+{{ sur_titre('Administration', '가져오기') }}
+<h1>Importer des films</h1>
+<p class="discret">Le fichier attendu est celui produit par <a href="{{ url_for('catalogue.export') }}">« Exporter (JSON) »</a> :
+   un objet JSON contenant une liste <code>films</code>. Un film déjà présent (même titre, même année,
+   même support) est ignoré. Si un seul film est invalide, rien n'est importé.</p>
+
+{% if resultat %}
+<p class="message succes" role="status">{{ resultat.importes }} film{{ 's' if resultat.importes > 1 }} importé{{ 's' if resultat.importes > 1 }}{% if resultat.ignores %}, {{ resultat.ignores | length }} déjà présent{{ 's' if resultat.ignores | length > 1 }} : {{ resultat.ignores | join(', ') }}{% endif %}.</p>
+{% endif %}
+{% if erreurs %}
+<div class="message erreur" role="alert">
+  <p>Import refusé : aucun film n'a été ajouté.</p>
+  <ul>{% for champ, message in erreurs.items() %}<li><code>{{ champ }}</code> : {{ message }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="formulaire etroit panneau">
+  {{ csrf() }}
+  <label class="champ">
+    <span>Fichier JSON (512 Ko et 500 films au plus)</span>
+    <input class="form-control" type="file" name="fichier" accept="application/json,.json" required>
+  </label>
+  <div class="actions">
+    <button class="bouton">{{ icone('envoyer') }}Importer</button>
+    <a class="lien-discret" href="{{ url_for('catalogue.films') }}">Retour aux films</a>
+  </div>
+</form>
+{% endblock %}

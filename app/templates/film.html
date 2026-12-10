@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, lien_externe, sur_titre, trame with context %}
+{% block titre %}{{ film.titre }}{% endblock %}
+{% block contenu %}
+<article class="fiche">
+  {% if film.affiche_url %}{{ trame(film.affiche_url, 'fiche-fond') }}{% endif %}
+  <div class="container fiche-grille">
+    <div class="fiche-affiche">
+      <div class="affiche affiche-vide" aria-hidden="true">{{ film.titre[0] }}</div>
+      {% if film.affiche_url %}
+        <img class="affiche affiche-image" src="{{ film.affiche_url }}" alt="Affiche de {{ film.titre }}" referrerpolicy="no-referrer">
+      {% endif %}
+      {{ icone('etincelle', 'fiche-etoile') }}
+    </div>
+    <div class="fiche-texte">
+      {{ sur_titre('Fiche du film', '영화 정보') }}
+      <h1{% if film.titre | length > 36 %} class="long"{% endif %}>{{ film.titre }}</h1>
+      {% if film.titre_original %}<p class="titre-original">{{ film.titre_original }}</p>{% endif %}
+      <p class="fiche-meta"><span class="meta-liste">
+        {% if film.annee %}<span>{{ film.annee }}</span>{% endif %}
+        {% if film.realisateur %}<span>{{ film.realisateur }}</span>{% endif %}
+        {% if film.duree_min %}<span>{{ film.duree_min | duree }}</span>{% endif %}
+        {% if film.note_moyenne is not none %}<span class="fiche-note">{{ icone('etoile') }}{{ film.note_moyenne | note }} / 10
+          <span class="discret">({{ film.nb_notes }} note{{ 's' if film.nb_notes > 1 }})</span></span>{% endif %}
+      </span></p>
+      <p class="etiquettes">
+        {% for genre in film.genres %}<a class="badge" href="{{ url_for('catalogue.films', genre=genre) }}">{{ genre }}</a>{% endfor %}
+        {% if film.support == 'physique' %}
+          <span class="badge {{ 'dispo' if film.disponible else 'prete' }}">{{ 'Disponible' if film.disponible else 'Prêté' }}</span>
+        {% endif %}
+        {% if utilisateur %}<span class="badge {{ 'vu' if film.mon_avis else 'a-voir' }}">{{ 'Vu' if film.mon_avis else 'À voir' }}</span>{% endif %}
+      </p>
+      {% if film.synopsis %}<p class="fiche-synopsis texte-libre">{{ film.synopsis }}</p>{% endif %}
+
+      {% if film.bande_annonce_url is lien_sur or film.wikipedia_url is lien_sur %}
+      <div class="actions">
+        {{ lien_externe(film.bande_annonce_url, 'Bande-annonce', 'bouton', 'lecture') }}
+        {{ lien_externe(film.wikipedia_url, 'Wikipédia') }}
+      </div>
+      {% endif %}
+
+      <dl class="fiche-infos">
+        <div><dt>Support</dt><dd>{{ SUPPORTS[film.support] }}{% if film.format %} · {{ film.format }}{% endif %}</dd></div>
+        {% if utilisateur %}<div><dt>Emplacement</dt><dd>{{ film.emplacement or '—' }}</dd></div>{% endif %}
+        <div><dt>Ajouté le</dt><dd>{{ film.date_ajout | datefr }}{% if film.ajoute_par_nom %} par {{ film.ajoute_par_nom }}{% endif %}</dd></div>
+      </dl>
+
+      {% if utilisateur %}
+      <div class="actions actions-membre">
+        {% if film.modifiable %}
+          <a class="bouton secondaire petit" href="{{ url_for('catalogue.film_modifier', film_id=film.id) }}">{{ icone('modifier') }}Modifier</a>
+        {% endif %}
+        {% if film.support == 'physique' and film.disponible %}
+          <a class="bouton secondaire petit" href="{{ url_for('prets.preter', film_id=film.id) }}">{{ icone('preter') }}Prêter</a>
+        {% endif %}
+        {% if film.modifiable %}
+        <form method="post" action="{{ url_for('catalogue.film_supprimer', film_id=film.id) }}"
+              data-confirmer="Supprimer définitivement ce film, ses avis et ses prêts ?">
+          {{ csrf() }}
+          <button class="bouton danger petit">{{ icone('supprimer') }}Supprimer</button>
+        </form>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</article>
+
+<section id="avis" class="rangee">
+  <div class="titre-section">
+    <div>{{ sur_titre('Avis des membres', '관람평') }}<h2>Avis <span class="compteur">{{ avis | length }}</span></h2></div>
+  </div>
+  <div class="avis-grille">
+    <div>
+      {% if utilisateur %}
+      <form method="post" action="{{ url_for('catalogue.avis_enregistrer', film_id=film.id) }}" class="formulaire encadre">
+        {{ csrf() }}
+        <label class="champ court">
+          <span>Ma note</span>
+          <select class="liste" name="note">
+            <option value="">Sans note</option>
+            {% for n in range(10, -1, -1) %}
+              <option value="{{ n }}" {% if film.mon_avis and film.mon_avis.note == n %}selected{% endif %}>{{ n }} / 10</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="champ">
+          <span>Mon commentaire (facultatif)</span>
+          <textarea class="form-control" name="commentaire" rows="3" maxlength="2000">{% if film.mon_avis %}{{ film.mon_avis.commentaire or '' }}{% endif %}</textarea>
+        </label>
+        <div class="actions">
+          <button class="bouton">{{ 'Mettre à jour mon avis' if film.mon_avis else "J'ai vu ce film" }}</button>
+        </div>
+      </form>
+      {% if film.mon_avis %}
+      <form method="post" action="{{ url_for('catalogue.avis_supprimer', film_id=film.id) }}" class="retirer-avis">
+        {{ csrf() }}
+        <button class="lien">Retirer mon avis (je ne l'ai pas vu)</button>
+      </form>
+      {% endif %}
+      {% else %}
+      <p class="encadre discret"><a href="{{ url_for('compte.connexion', suite=url_for('catalogue.film', film_id=film.id)) }}">Connectez-vous</a> pour donner votre avis.</p>
+      {% endif %}
+    </div>
+
+    {% if avis %}
+    <ul class="avis">
+      {% for a in avis %}
+      <li>
+        <p class="avis-entete">
+          <span class="avatar c{{ (a.auteur | length) % 6 }}" aria-hidden="true">{{ a.auteur[:1] | upper }}</span>
+          <strong>{{ a.auteur }}</strong>
+          {% if a.note is not none %}<span class="badge note">{{ icone('etoile') }}{{ a.note }} / 10</span>{% else %}<span class="badge">Vu, sans note</span>{% endif %}
+          <span class="discret">{{ a.date_avis | datefr }}</span>
+        </p>
+        {% if a.commentaire %}<p class="texte-libre">{{ a.commentaire }}</p>{% endif %}
+        {% if est_admin and a.utilisateur_id != utilisateur.id %}
+        <form method="post" data-confirmer="Supprimer l'avis de {{ a.auteur }} ?"
+              action="{{ url_for('catalogue.avis_moderer', film_id=film.id, utilisateur_id=a.utilisateur_id) }}">
+          {{ csrf() }}
+          <button class="bouton danger petit">Supprimer cet avis</button>
+        </form>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="vide">Personne n'a encore donné son avis sur ce film.</p>
+    {% endif %}
+  </div>
+</section>
+
+{% if prets %}
+<section class="rangee">
+  <div class="titre-section">
+    <div>{{ sur_titre('Prêts', '대여 기록') }}<h2>Historique des prêts</h2></div>
+  </div>
+  <div class="defilement">
+  <table class="table table-cartes">
+    <thead><tr><th>Emprunteur</th><th>Prêté le</th><th>Retour prévu</th><th>Rendu le</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+    <tbody>
+    {% for pret in prets %}
+      <tr>
+        <td class="titre-carte">{{ pret.emprunteur }}{% if pret.commentaire %}<br><small class="discret">{{ pret.commentaire }}</small>{% endif %}</td>
+        <td data-label="Prêté le">{{ pret.date_pret | datefr }}</td>
+        <td data-label="Retour prévu">{{ pret.date_retour_prevue | datefr }}{% if pret.en_retard %} <span class="badge prete">En retard</span>{% endif %}</td>
+        <td data-label="Rendu le">{{ pret.date_retour | datefr if pret.date_retour else 'En cours' }}</td>
+        <td class="actions-carte">
+          {% if pret.en_cours %}
+          <form method="post" action="{{ url_for('prets.retour', pret_id=pret.id) }}">
+            {{ csrf() }}
+            <input type="hidden" name="suite" value="{{ url_for('catalogue.film', film_id=film.id) }}">
+            <button class="bouton secondaire petit">Enregistrer le retour</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
