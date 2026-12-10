@@ -229,7 +229,11 @@ def test_deconnexion(client, api):
 
 
 def test_inscription(client, api):
-    saisie = {"nom": "Alice", "email": "alice@exemple.fr", "mot_de_passe": "phrase-de-passe"}
+    page = client.get("/inscription").get_data(as_text=True)
+    # la règle de l'API est rappelée, et vérifiée aussi par le navigateur avant l'envoi
+    assert "dont un chiffre et un caractère spécial" in page
+    assert r'pattern="(?=.*[0-9])(?=.*[^\p{L}\p{N}]).*"' in page
+    saisie = {"nom": "Alice", "email": "alice@exemple.fr", "mot_de_passe": "phrase-de-passe-2026"}
     reponse = envoyer(client, "/inscription", {**saisie, "confirmation": "autre-chose"})
     assert reponse.status_code == 400 and "pas identiques" in reponse.get_data(as_text=True)
     assert api.appels_vers("POST", "/auth/inscription") == []
@@ -240,7 +244,7 @@ def test_inscription(client, api):
     reponse = envoyer(client, "/inscription", {**saisie, "confirmation": saisie["mot_de_passe"]})
     page = reponse.get_data(as_text=True)
     assert reponse.status_code == 400 and "trop simple" in page
-    assert "phrase-de-passe" not in page       # le mot de passe n'est jamais réaffiché
+    assert saisie["mot_de_passe"] not in page  # le mot de passe n'est jamais réaffiché
 
     # mode « validation » : compte créé mais pas de session
     api.repondre("POST", "/auth/inscription", 201, {
@@ -407,15 +411,16 @@ def test_compte(client, api):
     profil = {"id": 2, "nom": "Alice", "email": "alice@exemple.fr", "role": "membre", "actif": True,
               "date_creation": "2026-11-01T08:00:00+00:00", "derniere_connexion": None}
     api.repondre("GET", "/auth/moi", 200, {"utilisateur": profil})
-    assert "alice@exemple.fr" in client.get("/compte").get_data(as_text=True)
+    page = client.get("/compte").get_data(as_text=True)
+    assert "alice@exemple.fr" in page and "dont un chiffre et un caractère spécial" in page
 
     reponse = envoyer(client, "/compte/mot-de-passe", {
-        "ancien": "ancienne-phrase", "nouveau": "nouvelle-phrase", "confirmation": "différente"})
+        "ancien": "ancienne-phrase", "nouveau": "nouvelle-phrase-2026", "confirmation": "différente"})
     assert reponse.status_code == 400 and api.appels_vers("POST", "/auth/mot-de-passe") == []
 
     api.repondre("POST", "/auth/mot-de-passe", 200, {"jeton": "jeton-apres-changement", "utilisateur": profil})
     envoyer(client, "/compte/mot-de-passe", {
-        "ancien": "ancienne-phrase", "nouveau": "nouvelle-phrase", "confirmation": "nouvelle-phrase"})
+        "ancien": "ancienne-phrase", "nouveau": "nouvelle-phrase-2026", "confirmation": "nouvelle-phrase-2026"})
     with client.session_transaction() as session:
         assert session["jeton"] == "jeton-apres-changement"     # l'ancien jeton a été révoqué par l'API
 

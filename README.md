@@ -59,6 +59,7 @@ mais c'est l'API qui vérifie réellement les droits à chaque appel.
 | Formulaires | jeton CSRF sur tous les envois ; cookie de session `HttpOnly`, `SameSite=Lax`, et `Secure` en HTTPS |
 | Session | cookie signé par une clé obligatoire d'au moins 32 caractères ; la déconnexion révoque le jeton auprès de l'API |
 | Connexion | 20 envois au plus par adresse IP en 5 minutes sur la connexion, l'inscription et le changement de mot de passe |
+| Mots de passe | la règle de l'API (10 caractères, dont un chiffre et un caractère spécial) est rappelée sous le champ et vérifiée par le navigateur avant l'envoi (attribut `pattern`) ; l'API reste seule juge et son refus s'affiche sous le champ |
 | Redirections | la page de retour après connexion doit être un chemin interne au site |
 | Import | fichier lu en mémoire, 512 Ko au plus, jamais écrit sur disque |
 | Conteneur | gunicorn (un processus, 8 fils), utilisateur non root, système de fichiers en lecture seule, code monté en lecture seule, débogueur réservé au mode développement |

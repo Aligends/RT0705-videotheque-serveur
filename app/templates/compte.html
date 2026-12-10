@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import champ, csrf, sur_titre with context %}
+{% from "_macros.html" import champ, csrf, nouveau_mot_de_passe, sur_titre with context %}
 {% block titre %}Mon compte{% endblock %}
 {% block contenu %}
 {{ sur_titre('Profil', '내 계정') }}
@@ -26,7 +26,7 @@
     <form method="post" action="{{ url_for('compte.changer_mot_de_passe') }}" class="formulaire">
       {{ csrf() }}
       {{ champ('ancien', 'Mot de passe actuel', '', erreurs, type='password', requis=true, attrs='maxlength="128" autocomplete="current-password"') }}
-      {{ champ('nouveau', 'Nouveau mot de passe (10 caractères au minimum)', '', erreurs, type='password', requis=true, attrs='minlength="10" maxlength="128" autocomplete="new-password"') }}
+      {{ nouveau_mot_de_passe('nouveau', 'Nouveau mot de passe', erreurs) }}
       {{ champ('confirmation', 'Confirmer le nouveau mot de passe', '', erreurs, type='password', requis=true, attrs='maxlength="128" autocomplete="new-password"') }}
       <p class="discret">Changer de mot de passe ferme vos sessions ouvertes sur d'autres appareils.</p>
       <div class="actions"><button class="bouton">{{ icone('cadenas') }}Changer le mot de passe</button></div>

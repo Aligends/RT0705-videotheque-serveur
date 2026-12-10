@@ -52,6 +52,19 @@
 </label>
 {% endmacro %}
 
+{# Nouveau mot de passe (inscription, changement). L'API reste seule juge de la règle :
+   10 caractères au minimum, dont un chiffre et un caractère spécial (ni lettre ni
+   chiffre). Le navigateur la vérifie aussi, par l'attribut pattern, pour la signaler
+   avant l'envoi ; \p{L} et \p{N} désignent toutes les lettres et tous les chiffres
+   Unicode, comme str.isalnum() côté API. #}
+{% macro nouveau_mot_de_passe(nom, libelle, erreurs) %}
+{%- set attrs -%}
+minlength="10" maxlength="128" autocomplete="new-password" pattern="(?=.*[0-9])(?=.*[^\p{L}\p{N}]).*" title="Au moins 10 caractères, dont un chiffre et un caractère spécial"
+{%- endset -%}
+{{ champ(nom, libelle, '', erreurs, type='password', requis=true, attrs=attrs,
+         aide='Au moins 10 caractères, dont un chiffre et un caractère spécial (ni lettre ni chiffre : ! ? @ # - _ …).') }}
+{% endmacro %}
+
 {% macro pages(pagination, endpoint, args={}) %}
 {% if pagination.pages > 1 %}
 <nav class="pagination" aria-label="Pagination">
